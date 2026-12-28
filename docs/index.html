@@ -7,145 +7,248 @@
 <meta name="description" content="Interactive finance, sales and supply chain dashboard for AtliQ Hardware, a fictional company. Built by Mihir Hunge.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap">
 <style>
-/* Dark BI workspace: filter bar, tabbed views, KPI row, charts and tables. Single deliberate dark theme. */
+/* Light SaaS workspace: left sidebar, top bar with filters, soft rounded cards on a cool gray canvas. Single deliberate light theme. */
 :root{
-  color-scheme:dark;
-  --bg:#0d1117; --panel:#161b22; --panel-2:#1c232d; --line:#2a3340;
-  --text:#e6edf3; --muted:#8b98a8; --faint:#5d6978;
-  --s1:#338ced; --s2:#e76624; --s3:#00a888; --ly:#6b7686;
-  --good:#3fb950; --bad:#f0716a; --warn:#d29922;
-  --sans:"IBM Plex Sans",system-ui,-apple-system,Segoe UI,sans-serif;
-  --mono:"IBM Plex Mono",ui-monospace,Menlo,monospace;
+  color-scheme:light;
+  --canvas:#eef1f4; --card:#ffffff; --line:#e6e9ee; --soft:#f5f7fa;
+  --ink:#121826; --muted:#6b7280; --faint:#a3aab6;
+  --s1:#257de0; --s2:#f47230; --s3:#00b894; --ly:#c3cad5;
+  --good:#16a34a; --bad:#dc2626; --warn:#d97706;
+  --blue-tint:#eaf3fe; --green-tint:#e7f8f2; --pink-tint:#fdf0f6; --amber-tint:#fff6e5;
+  --font:"Manrope",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --r:16px;
 }
 *{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--text);font-family:var(--sans);font-size:14px;line-height:1.5;padding-inline:clamp(12px,3vw,32px)}
-.wrap{max-width:1320px;margin-inline:auto;padding-block:20px 40px}
-:focus-visible{outline:2px solid var(--s1);outline-offset:2px;border-radius:4px}
-header{display:flex;justify-content:space-between;align-items:flex-end;gap:16px;flex-wrap:wrap;padding-bottom:18px;border-bottom:1px solid var(--line)}
-.brand small{display:block;font-family:var(--mono);font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
-h1{font-size:clamp(22px,3vw,28px);font-weight:600;margin:4px 0 0;letter-spacing:-.01em}
-.note{font-size:12px;color:var(--muted);max-width:46ch;text-align:right}
-.note a{color:var(--s1)}
-@media (max-width:700px){.note{text-align:left}}
+html,body{margin:0}
+body{background:var(--canvas);color:var(--ink);font-family:var(--font);font-size:14px;line-height:1.5;padding:clamp(10px,2vw,24px)}
+:focus-visible{outline:2px solid var(--s1);outline-offset:2px;border-radius:6px}
+.app{max-width:1440px;margin:0 auto;display:grid;grid-template-columns:232px 1fr;background:var(--soft);border-radius:22px;overflow:hidden;box-shadow:0 1px 2px rgba(16,24,40,.04),0 12px 32px -12px rgba(16,24,40,.12)}
 
-.bar{display:flex;flex-wrap:wrap;gap:12px 20px;align-items:center;justify-content:space-between;padding-block:14px}
-.tabs{display:flex;gap:4px;flex-wrap:wrap}
-.tabs button,.seg button{background:none;border:1px solid transparent;color:var(--muted);font:500 13.5px var(--sans);padding:7px 14px;border-radius:7px;cursor:pointer}
-.tabs button[aria-selected="true"]{background:var(--panel-2);border-color:var(--line);color:var(--text)}
-.filters{display:flex;gap:14px;align-items:center;flex-wrap:wrap}
-.filters label{font-size:12px;color:var(--muted);display:flex;align-items:center;gap:8px}
-.seg{display:inline-flex;border:1px solid var(--line);border-radius:8px;padding:2px}
-.seg button{padding:5px 10px;font-family:var(--mono);font-size:12.5px}
-.seg button[aria-pressed="true"]{background:var(--s1);color:#fff}
-select{background:var(--panel);color:var(--text);border:1px solid var(--line);border-radius:7px;padding:6px 10px;font:13px var(--sans)}
+/* sidebar */
+aside{background:var(--card);border-right:1px solid var(--line);padding:22px 16px;display:flex;flex-direction:column;gap:22px;min-width:0}
+.logo{display:flex;align-items:center;gap:10px;font-weight:800;font-size:17px;letter-spacing:-.01em;padding-inline:6px}
+.logo-mark{width:30px;height:30px;border-radius:9px;background:var(--s1);display:grid;place-items:center;color:#fff}
+.nav-label{font-size:11px;font-weight:600;color:var(--faint);text-transform:uppercase;letter-spacing:.08em;padding-inline:10px;margin-bottom:4px}
+nav{display:grid;gap:2px}
+nav button{display:flex;align-items:center;gap:10px;width:100%;text-align:left;background:none;border:0;border-radius:10px;padding:9px 10px;font:600 13.5px var(--font);color:var(--muted);cursor:pointer;transition:background .15s,color .15s}
+nav button svg{width:17px;height:17px;flex:none}
+nav button:hover{background:var(--soft);color:var(--ink)}
+nav button[aria-selected="true"]{background:var(--soft);color:var(--ink)}
+nav button[aria-selected="true"] svg{color:var(--s1)}
+.side-links{display:grid;gap:2px}
+.side-links a{display:flex;align-items:center;gap:10px;padding:8px 10px;border-radius:10px;color:var(--muted);text-decoration:none;font-weight:600;font-size:13px}
+.side-links a:hover{background:var(--soft);color:var(--ink)}
+.side-links i{width:8px;height:8px;border-radius:50%;flex:none}
+.me{margin-top:auto;display:flex;align-items:center;gap:10px;padding:12px 10px;border-top:1px solid var(--line)}
+.avatar{width:34px;height:34px;border-radius:50%;background:var(--s1);color:#fff;display:grid;place-items:center;font-weight:700;font-size:13px;flex:none}
+.me b{display:block;font-size:13px}
+.me div span{font-size:12px;color:var(--muted)}
 
-.view{display:none;gap:14px}
-.view.on{display:grid}
-.kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}
-@media (max-width:900px){.kpis{grid-template-columns:repeat(2,1fr)}}
-.kpi{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:14px 16px;min-width:0}
-.kpi .k{font-size:12px;color:var(--muted)}
-.kpi .v{font-family:var(--mono);font-size:clamp(22px,2.6vw,30px);font-weight:500;margin-top:2px;font-variant-numeric:tabular-nums}
-.kpi .d{font-family:var(--mono);font-size:12px;margin-top:2px;color:var(--muted)}
+/* main */
+main{padding:22px clamp(14px,2vw,26px) 28px;min-width:0}
+.top{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;margin-bottom:18px}
+.top-left{display:flex;align-items:center;gap:16px;flex-wrap:wrap}
+h1{font-size:20px;font-weight:800;margin:0;letter-spacing:-.01em}
+.pills{display:inline-flex;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:3px;gap:2px}
+.pills button{background:none;border:0;border-radius:8px;padding:5px 11px;font:600 12.5px var(--font);color:var(--muted);cursor:pointer}
+.pills button[aria-pressed="true"]{background:var(--soft);color:var(--ink);box-shadow:0 1px 2px rgba(16,24,40,.08)}
+.top-right{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+select{background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:10px;padding:7px 12px;font:600 13px var(--font)}
+.btn-dark{display:inline-flex;align-items:center;gap:8px;background:var(--ink);color:#fff;border-radius:10px;padding:8px 14px;font-weight:700;font-size:13px;text-decoration:none}
+.btn-dark:hover{background:#273043}
+.disclaimer{font-size:12px;color:var(--muted);margin:-8px 0 16px}
+
+/* grid + cards */
+.view{display:none}
+.view.on{display:grid;gap:14px}
+.g-exec{grid-template-columns:repeat(3,minmax(0,1fr)) minmax(0,1.15fr);grid-auto-flow:dense}
+.span2{grid-column:span 2}.span3{grid-column:span 3}.span4{grid-column:1/-1}
+.row2{grid-row:span 2}
+@media (max-width:1180px){.g-exec{grid-template-columns:repeat(2,minmax(0,1fr))}.g-exec .span3{grid-column:span 2}.g-exec .row2{grid-row:auto}}
+@media (max-width:860px){.app{grid-template-columns:1fr}aside{display:none}.mobile-nav{display:flex!important}}
+@media (max-width:640px){.g-exec,.g2,.g3{grid-template-columns:1fr!important}.span2,.span3,.g-exec .span3{grid-column:auto}}
+.g2{grid-template-columns:minmax(0,1.5fr) minmax(0,1fr)}
+.g3{grid-template-columns:repeat(4,minmax(0,1fr))}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:16px 18px;min-width:0}
+.card-h{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:10px}
+.card h2{font-size:14.5px;font-weight:700;margin:0}
+.card .sub{font-size:12px;color:var(--muted);margin:-6px 0 10px}
+.corner{width:28px;height:28px;border-radius:8px;border:1px solid var(--line);display:grid;place-items:center;color:var(--muted);flex:none}
+
+/* KPI */
+.kpi .lbl{display:flex;align-items:center;gap:8px;font-weight:700;font-size:13px}
+.kpi .lbl i{width:8px;height:8px;border-radius:50%}
+.kpi .big{font-size:clamp(30px,3.2vw,40px);font-weight:600;letter-spacing:-.02em;margin:10px 0 6px;font-variant-numeric:tabular-nums;line-height:1.1}
+.kpi .big span{color:var(--faint)}
+.kpi .chg{font-size:12.5px;color:var(--muted);display:flex;align-items:center;gap:6px}
+.kpi{display:flex;flex-direction:column}
+.spark{position:relative;height:56px;margin-top:auto;padding-top:12px}
 .up{color:var(--good)}.down{color:var(--bad)}
 
-.grid2{display:grid;grid-template-columns:1.6fr 1fr;gap:14px}
-.grid2.even{grid-template-columns:1fr 1fr}
-@media (max-width:900px){.grid2,.grid2.even{grid-template-columns:1fr}}
-.card{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:16px;min-width:0}
-.card h2{font-size:14px;font-weight:600;margin:0}
-.card .sub{font-size:12px;color:var(--muted);margin:2px 0 12px}
-.chart{position:relative;height:260px}
-.chart.tall{height:320px}
+/* insights */
+.ins-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:6px}
+.chip{font-size:11.5px;font-weight:700;padding:3px 9px;border-radius:999px;background:var(--soft);border:1px solid var(--line);color:var(--muted)}
+.ins-title{font-size:16px;font-weight:800;margin:6px 0 12px}
+.ins{border-radius:12px;padding:12px 14px;margin-bottom:10px;border:1px solid transparent}
+.ins > b{display:flex;align-items:center;gap:8px;font-size:13px;margin-bottom:4px}
+.ins p b{color:var(--ink)}
+.ins > b i{width:20px;height:20px;border-radius:6px;display:grid;place-items:center;font-style:normal;font-size:11px;color:#fff}
+.ins p{margin:0;font-size:12.5px;color:#4b5563;line-height:1.5}
+.ins.blue{background:var(--blue-tint);border-color:#d6e7fc}.ins.blue > b i{background:var(--s1)}
+.ins.green{background:var(--green-tint);border-color:#cdeee2}.ins.green > b i{background:var(--s3)}
+.ins.pink{background:var(--pink-tint);border-color:#f7dbe8}.ins.pink > b i{background:#db2777}
 
+/* charts + tables */
+.chart{position:relative;height:230px}
+.chart.tall{height:300px}
+.chart.gauge{height:190px}
+.gauge-center{position:absolute;left:0;right:0;bottom:14px;text-align:center;pointer-events:none}
+.gauge-center b{display:block;font-size:30px;font-weight:800;letter-spacing:-.02em}
+.gauge-center span{font-size:12px;color:var(--muted)}
+.legend{display:flex;flex-wrap:wrap;justify-content:center;gap:6px 16px;margin-top:10px;font-size:12px;color:var(--muted)}
+.legend span{display:inline-flex;align-items:center;gap:6px}
+.legend i{width:9px;height:9px;border-radius:50%}
+.stack-bar{display:flex;height:6px;border-radius:999px;overflow:hidden;gap:2px;margin-top:10px}
 .tbl{overflow-x:auto}
 table{width:100%;border-collapse:collapse;font-size:13px}
-th{font-weight:500;color:var(--muted);text-align:left;padding:8px 10px;border-bottom:1px solid var(--line);white-space:nowrap}
-th.n,td.n{text-align:right;font-family:var(--mono);font-variant-numeric:tabular-nums}
+th{font-size:11px;font-weight:700;color:var(--faint);text-transform:uppercase;letter-spacing:.05em;text-align:left;padding:8px 10px;white-space:nowrap;border-bottom:1px solid var(--line)}
+th.n,td.n{text-align:right;font-variant-numeric:tabular-nums}
 th[data-sort]{cursor:pointer;user-select:none}
-th[data-sort]:hover{color:var(--text)}
-th .arr{color:var(--s1)}
-td{padding:7px 10px;border-bottom:1px solid #1f2731;white-space:nowrap}
-tr:hover td{background:#1a212b}
-tr.total td{font-weight:600;border-top:1px solid var(--line);background:var(--panel-2)}
+th[data-sort]:hover{color:var(--ink)}
+td{padding:9px 10px;border-bottom:1px solid #f0f2f5;white-space:nowrap}
+tr:last-child td{border-bottom:0}
+tr:hover td{background:#fafbfc}
+tr.total td{font-weight:800;background:var(--soft)}
 tr.pct td{color:var(--muted)}
-.gmbar{display:inline-block;width:56px;height:6px;background:#26303c;border-radius:3px;margin-left:8px;vertical-align:middle;overflow:hidden}
+.ico{display:inline-grid;place-items:center;width:26px;height:26px;border-radius:8px;font-size:11px;font-weight:800;margin-right:10px;vertical-align:middle}
+.status{display:inline-flex;align-items:center;gap:6px;font-size:12.5px;font-weight:600}
+.status::before{content:"";width:7px;height:7px;border-radius:50%}
+.status.ok::before{background:var(--good)}
+.status.ex::before{background:var(--warn)}
+.status.oos::before{background:var(--bad)}
+.gmbar{display:inline-block;width:54px;height:6px;background:#edf0f4;border-radius:3px;margin-left:8px;vertical-align:middle;overflow:hidden}
 .gmbar i{display:block;height:100%;background:var(--s3);border-radius:3px}
-.tag{display:inline-flex;align-items:center;gap:5px;font-size:12px;padding:2px 8px;border-radius:999px;border:1px solid var(--line)}
-.tag::before{content:"";width:6px;height:6px;border-radius:50%}
-.tag.ex::before{background:var(--warn)}
-.tag.oos::before{background:var(--bad)}
-.tag.ok::before{background:var(--good)}
-.search{background:var(--bg);color:var(--text);border:1px solid var(--line);border-radius:7px;padding:6px 10px;font:13px var(--sans);width:min(220px,100%)}
-.card-head{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap}
-footer{margin-top:24px;font-size:12px;color:var(--faint);display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px}
+.search{background:var(--soft);color:var(--ink);border:1px solid var(--line);border-radius:10px;padding:7px 12px;font:500 13px var(--font);width:min(240px,100%)}
+.mobile-nav{display:none;gap:4px;overflow-x:auto;margin-bottom:12px}
+.mobile-nav button{flex:none;background:var(--card);border:1px solid var(--line);border-radius:999px;padding:7px 14px;font:700 13px var(--font);color:var(--muted)}
+.mobile-nav button[aria-selected="true"]{background:var(--ink);color:#fff;border-color:var(--ink)}
+footer{margin-top:18px;font-size:12px;color:var(--muted);display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap}
 footer a{color:var(--muted)}
 </style>
 </head>
 <body>
-<div class="wrap">
-  <header>
-    <div class="brand"><small>AtliQ Hardware · Fiscal year starts September</small><h1>Business Insights 360</h1></div>
-    <p class="note">AtliQ Hardware is a fictional company and all data is synthetic. Built by <a href="https://www.linkedin.com/in/mihirhunge" target="_blank" rel="noopener">Mihir Hunge</a> with Python, dbt and SQL.</p>
-  </header>
+<div class="app">
+  <aside>
+    <div class="logo"><span class="logo-mark"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg></span>AtliQ BI360</div>
+    <div>
+      <div class="nav-label">Dashboards</div>
+      <nav id="nav" role="tablist" aria-label="Dashboard views">
+        <button role="tab" aria-selected="true" data-view="exec"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/></svg>Executive</button>
+        <button role="tab" aria-selected="false" data-view="fin"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>Finance</button>
+        <button role="tab" aria-selected="false" data-view="sales"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 3v18h18"/><path d="m7 15 4-4 3 3 6-6"/></svg>Sales</button>
+        <button role="tab" aria-selected="false" data-view="supply"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M21 8 12 3 3 8v8l9 5 9-5z"/><path d="M3 8l9 5 9-5M12 13v8"/></svg>Supply chain</button>
+      </nav>
+    </div>
+    <div>
+      <div class="nav-label">Project</div>
+      <div class="side-links">
+        <a href="https://github.com/mihirhunge/business-insights-360" target="_blank" rel="noopener"><i style="background:var(--s1)"></i>Source code</a>
+        <a href="https://github.com/mihirhunge/business-insights-360/tree/main/dbt/models" target="_blank" rel="noopener"><i style="background:var(--s3)"></i>dbt models</a>
+        <a href="https://github.com/mihirhunge/business-insights-360/tree/main/sql/analysis" target="_blank" rel="noopener"><i style="background:var(--s2)"></i>SQL analysis</a>
+      </div>
+    </div>
+    <div class="me"><span class="avatar">MH</span><div><b>Mihir Hunge</b><span>Business &amp; Data Analyst</span></div></div>
+  </aside>
 
-  <div class="bar">
-    <div class="tabs" role="tablist" aria-label="Dashboard views">
+  <main>
+    <div class="mobile-nav" id="mnav" role="tablist" aria-label="Dashboard views">
       <button role="tab" aria-selected="true" data-view="exec">Executive</button>
       <button role="tab" aria-selected="false" data-view="fin">Finance</button>
       <button role="tab" aria-selected="false" data-view="sales">Sales</button>
       <button role="tab" aria-selected="false" data-view="supply">Supply chain</button>
     </div>
-    <div class="filters">
-      <label>Fiscal year <span class="seg" id="fySeg"></span></label>
-      <label for="region">Region <select id="region"><option value="">All regions</option><option>APAC</option><option>EU</option><option>NA</option><option>LATAM</option></select></label>
-    </div>
-  </div>
-
-  <!-- EXECUTIVE -->
-  <section class="view on" id="exec">
-    <div class="kpis" id="execKpis"></div>
-    <div class="grid2">
-      <div class="card"><h2>Net sales by month</h2><p class="sub">Selected year vs prior year, in $ millions</p><div class="chart"><canvas id="cTrend"></canvas></div></div>
-      <div class="card"><h2>Net sales by region</h2><p class="sub">$ millions</p><div class="chart"><canvas id="cRegion"></canvas></div></div>
-    </div>
-    <div class="grid2 even">
-      <div class="card"><h2>Top 5 products</h2><p class="sub">By net sales</p><div class="tbl"><table id="tTopProd"></table></div></div>
-      <div class="card"><h2>Top 5 customers</h2><p class="sub">By net sales</p><div class="tbl"><table id="tTopCust"></table></div></div>
-    </div>
-  </section>
-
-  <!-- FINANCE -->
-  <section class="view" id="fin">
-    <div class="grid2">
-      <div class="card"><h2>Profit and loss statement</h2><p class="sub">Selected year vs prior year</p><div class="tbl"><table id="tPnl"></table></div></div>
-      <div class="card"><h2>Net sales by segment</h2><p class="sub">$ millions</p><div class="chart tall"><canvas id="cSegment"></canvas></div></div>
-    </div>
-    <div class="card"><h2>Gross margin % by month</h2><p class="sub">Selected year vs prior year</p><div class="chart"><canvas id="cGm"></canvas></div></div>
-  </section>
-
-  <!-- SALES -->
-  <section class="view" id="sales">
-    <div class="grid2">
-      <div class="card">
-        <div class="card-head"><div><h2>Customer performance</h2><p class="sub">Click a column to sort</p></div>
-          <input class="search" id="custSearch" type="search" placeholder="Search customer or market" aria-label="Search customers"></div>
-        <div class="tbl" style="max-height:520px;overflow-y:auto"><table id="tCust"></table></div>
+    <div class="top">
+      <div class="top-left"><h1 id="viewTitle">Overview</h1><span class="pills" id="fySeg" aria-label="Fiscal year"></span></div>
+      <div class="top-right">
+        <select id="region" aria-label="Region"><option value="">All regions</option><option>APAC</option><option>EU</option><option>NA</option><option>LATAM</option></select>
+        <a class="btn-dark" href="https://github.com/mihirhunge/business-insights-360" target="_blank" rel="noopener">View code ↗</a>
       </div>
-      <div class="card"><h2>Top markets</h2><p class="sub">Net sales, $ millions</p><div class="chart" style="height:520px"><canvas id="cMarket"></canvas></div></div>
     </div>
-  </section>
+    <p class="disclaimer">AtliQ Hardware is a fictional company. All figures are synthetic. Fiscal year runs September to August.</p>
 
-  <!-- SUPPLY CHAIN -->
-  <section class="view" id="supply">
-    <div class="kpis" id="scKpis"></div>
-    <div class="card"><h2>Forecast accuracy by month</h2><p class="sub">1 minus absolute error / forecast, measured at product and customer level</p><div class="chart"><canvas id="cAcc"></canvas></div></div>
-    <div class="card"><h2>Forecast accuracy by customer</h2><p class="sub">Lowest accuracy first. Net error above zero means forecast ran ahead of sales.</p><div class="tbl" style="max-height:440px;overflow-y:auto"><table id="tFc"></table></div></div>
-  </section>
+    <!-- EXECUTIVE -->
+    <section class="view g-exec on" id="exec">
+      <div class="card kpi"><div class="lbl"><i style="background:var(--s1)"></i>Net sales</div><div class="big" id="kNs"></div><div class="chg" id="kNsD"></div><div class="spark"><canvas id="spNs"></canvas></div></div>
+      <div class="card kpi"><div class="lbl"><i style="background:var(--s3)"></i>Gross margin</div><div class="big" id="kGm"></div><div class="chg" id="kGmD"></div><div class="spark"><canvas id="spGm"></canvas></div></div>
+      <div class="card kpi"><div class="lbl"><i style="background:var(--s2)"></i>Units sold</div><div class="big" id="kU"></div><div class="chg" id="kUD"></div><div class="spark"><canvas id="spU"></canvas></div></div>
 
-  <footer><span>Source: dbt marts in a DuckDB warehouse, exported by scripts/export_dashboard_data.py</span><a href="https://github.com/mihirhunge/business-insights-360" target="_blank" rel="noopener">View the code on GitHub</a></footer>
+      <div class="card row2" id="insights">
+        <div class="ins-head"><span class="chip">Auto insights</span><span class="chip" id="insScope"></span></div>
+        <div class="ins-title">What the numbers say</div>
+        <div class="ins blue"><b><i>$</i>Revenue</b><p id="insRev"></p></div>
+        <div class="ins green"><b><i>%</i>Profit</b><p id="insGm"></p></div>
+        <div class="ins pink"><b><i>!</i>Forecast risk</b><p id="insFc"></p></div>
+      </div>
+
+      <div class="card">
+        <div class="card-h"><h2>Net sales by region</h2><span class="corner">↗</span></div>
+        <div class="big" style="font-size:28px;font-weight:700;letter-spacing:-.02em" id="regTotal"></div>
+        <div class="chart" style="height:150px"><canvas id="cRegion"></canvas></div>
+        <div class="stack-bar" id="regBar"></div>
+        <div class="legend" id="regLegend"></div>
+      </div>
+      <div class="card span2">
+        <div class="card-h"><h2>Net sales by month</h2><span class="corner">↗</span></div>
+        <p class="sub">Selected year (bars) vs prior year (line), $ millions</p>
+        <div class="chart"><canvas id="cTrend"></canvas></div>
+      </div>
+
+      <div class="card span2">
+        <div class="card-h"><h2>Top customers</h2><span class="corner">↗</span></div>
+        <div class="tbl"><table id="tTopCust"></table></div>
+      </div>
+      <div class="card">
+        <div class="card-h"><h2>Top products</h2><span class="corner">↗</span></div>
+        <div class="tbl"><table id="tTopProd"></table></div>
+      </div>
+      <div class="card">
+        <div class="card-h"><h2>Revenue by channel</h2><span class="corner">↗</span></div>
+        <div class="chart gauge"><canvas id="cGauge"></canvas><div class="gauge-center"><b id="gTotal"></b><span>Net sales</span></div></div>
+        <div class="legend" id="gLegend"></div>
+      </div>
+    </section>
+
+    <!-- FINANCE -->
+    <section class="view g2" id="fin">
+      <div class="card"><div class="card-h"><h2>Profit and loss statement</h2><span class="corner">↗</span></div><div class="tbl"><table id="tPnl"></table></div></div>
+      <div class="card"><div class="card-h"><h2>Net sales by segment</h2><span class="corner">↗</span></div><div class="chart tall"><canvas id="cSegment"></canvas></div></div>
+      <div class="card" style="grid-column:1/-1"><div class="card-h"><h2>Gross margin % by month</h2><span class="corner">↗</span></div><p class="sub">Selected year vs prior year</p><div class="chart"><canvas id="cGm"></canvas></div></div>
+    </section>
+
+    <!-- SALES -->
+    <section class="view g2" id="sales">
+      <div class="card">
+        <div class="card-h"><h2>Customer performance</h2><input class="search" id="custSearch" type="search" placeholder="Search customer or market" aria-label="Search customers"></div>
+        <p class="sub">Click a column to sort</p>
+        <div class="tbl" style="max-height:540px;overflow-y:auto"><table id="tCust"></table></div>
+      </div>
+      <div class="card"><div class="card-h"><h2>Top markets</h2><span class="corner">↗</span></div><p class="sub">Net sales, $ millions</p><div class="chart" style="height:520px"><canvas id="cMarket"></canvas></div></div>
+    </section>
+
+    <!-- SUPPLY CHAIN -->
+    <section class="view g3" id="supply">
+      <div class="card kpi"><div class="lbl"><i style="background:var(--s2)"></i>Forecast accuracy</div><div class="big" id="sAcc"></div><div class="chg" id="sAccD"></div></div>
+      <div class="card kpi"><div class="lbl"><i style="background:var(--warn)"></i>Net error</div><div class="big" id="sNet"></div><div class="chg" id="sNetD"></div></div>
+      <div class="card kpi"><div class="lbl"><i style="background:var(--bad)"></i>Absolute error</div><div class="big" id="sAbs"></div><div class="chg" id="sAbsD"></div></div>
+      <div class="card kpi"><div class="lbl"><i style="background:var(--s1)"></i>Units forecast</div><div class="big" id="sF"></div><div class="chg" id="sFD"></div></div>
+      <div class="card" style="grid-column:1/-1"><div class="card-h"><h2>Forecast accuracy by month</h2><span class="corner">↗</span></div><p class="sub">1 minus absolute error / forecast, measured at product and customer level</p><div class="chart"><canvas id="cAcc"></canvas></div></div>
+      <div class="card" style="grid-column:1/-1"><div class="card-h"><h2>Forecast accuracy by customer</h2><span class="corner">↗</span></div><p class="sub">Lowest accuracy first. Net error above zero means the forecast ran ahead of sales.</p><div class="tbl" style="max-height:460px;overflow-y:auto"><table id="tFc"></table></div></div>
+    </section>
+
+    <footer><span>Data: dbt marts exported by scripts/export_dashboard_data.py</span><span>Built by <a href="https://www.linkedin.com/in/mihirhunge" target="_blank" rel="noopener">Mihir Hunge</a></span></footer>
+  </main>
 </div>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
@@ -154,125 +257,165 @@ footer a{color:var(--muted)}
 (function(){
   const D = window.BI360_DATA;
   const css = n => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
-  const C = {s1:css('--s1'), s2:css('--s2'), s3:css('--s3'), ly:css('--ly'), text:css('--text'), muted:css('--muted'), line:css('--line')};
+  const C = {s1:css('--s1'), s2:css('--s2'), s3:css('--s3'), ly:css('--ly'), ink:css('--ink'), muted:css('--muted'), faint:css('--faint'), line:css('--line')};
   const T = {};
   for (const [k,v] of Object.entries(D)) T[k] = v.rows.map(r => Object.fromEntries(v.columns.map((c,i)=>[c,r[i]])));
 
   const FYS = [...new Set(T.monthly.map(r=>r.fy))].sort();
   const FM = ['Sep','Oct','Nov','Dec','Jan','Feb','Mar','Apr','May','Jun','Jul','Aug'];
-  const state = {fy: FYS[FYS.length-1], region: '', view: 'exec', sortKey: 'net_sales', sortDir: -1, q: ''};
+  const REGIONS = ['APAC','EU','NA','LATAM'];
+  const REG_COLOR = {APAC:C.s1, EU:C.s2, NA:C.s3, LATAM:'#f2a600'};
+  const TITLES = {exec:'Overview', fin:'Finance', sales:'Sales', supply:'Supply chain'};
+  const state = {fy: FYS[FYS.length-1], region:'', view:'exec', sortKey:'net_sales', sortDir:-1, q:''};
 
   // ---------- helpers
   const sum = (rows,k) => rows.reduce((a,r)=>a+(r[k]||0),0);
   const pick = (t, fy) => T[t].filter(r => r.fy===fy && (!state.region || r.region===state.region));
   const money = v => (Math.abs(v)>=1e6 ? '$'+(v/1e6).toFixed(1)+'M' : '$'+(v/1e3).toFixed(0)+'K');
-  const num = v => v.toLocaleString('en-US',{maximumFractionDigits:0});
-  const tick = v => v===0 ? '$0' : v>=1e6 ? '$'+(+(v/1e6).toFixed(1))+'M' : '$'+(v/1e3).toFixed(0)+'K';
+  const tick = v => v===0 ? '$0' : Math.abs(v)>=1e6 ? '$'+(+(v/1e6).toFixed(1))+'M' : '$'+(v/1e3).toFixed(0)+'K';
+  const num = v => Math.round(v).toLocaleString('en-US');
   const pct = (v,d=1) => (v*100).toFixed(d)+'%';
   const chg = (cur, prev) => prev ? (cur-prev)/Math.abs(prev) : null;
-  const delta = (c, suffix='vs prior year', pts=false) => c===null ? '<span>No prior year</span>'
-    : `<span class="${c>=0?'up':'down'}">${c>=0?'▲':'▼'} ${pts ? (c*100).toFixed(1)+' pts' : pct(Math.abs(c))}</span> ${suffix}`;
+  // big KPI number with the trailing part muted, e.g. $98<span>.8M</span>
+  const split = s => { const m = s.match(/^([^.,]*)([.,].*)$/); return m ? `${m[1]}<span>${m[2]}</span>` : s; };
+  const deltaHtml = (c, pts=false) => c===null ? 'No prior year to compare'
+    : `<span class="${c>=0?'up':'down'}">${c>=0?'↗':'↘'} ${pts ? Math.abs(c*100).toFixed(1)+' pts' : pct(Math.abs(c))}</span> vs prior year`;
   const groupSum = (rows, key, vals) => {
     const m = new Map();
     rows.forEach(r => { const g = m.get(r[key]) || Object.fromEntries([[key,r[key]], ...vals.map(v=>[v,0])]);
       vals.forEach(v => g[v]+=r[v]||0); m.set(r[key], g); });
     return [...m.values()];
   };
-  const byFiscalMonth = (rows, valFn) => FM.map((_,i) => { const rs = rows.filter(r => ((+r.month.slice(5,7)-9+12)%12)===i); return rs.length ? valFn(rs) : null; });
+  const byFiscalMonth = (rows, fn) => FM.map((_,i) => { const rs = rows.filter(r => ((+r.month.slice(5,7)-9+12)%12)===i); return rs.length ? fn(rs) : null; });
+  const accOf = rows => { const f=sum(rows,'forecast'); return f ? Math.max(0, 1-sum(rows,'abs_error')/f) : null; };
+  const set = (id, html) => { document.getElementById(id).innerHTML = html; };
 
   // ---------- chart defaults
-  Chart.defaults.color = C.muted; Chart.defaults.font.family = css('--sans'); Chart.defaults.font.size = 12;
-  Chart.defaults.borderColor = C.line;
-  Chart.defaults.plugins.tooltip.backgroundColor = '#0b0f14'; Chart.defaults.plugins.tooltip.borderColor = C.line;
-  Chart.defaults.plugins.tooltip.borderWidth = 1; Chart.defaults.plugins.tooltip.padding = 10;
-  Chart.defaults.plugins.tooltip.titleColor = C.text; Chart.defaults.plugins.tooltip.bodyColor = C.text;
-  Chart.defaults.plugins.legend.labels.usePointStyle = true; Chart.defaults.plugins.legend.labels.boxWidth = 24;
-  Chart.defaults.maintainAspectRatio = false;
+  Chart.defaults.color = C.muted; Chart.defaults.font.family = css('--font'); Chart.defaults.font.size = 11.5;
+  Chart.defaults.borderColor = C.line; Chart.defaults.maintainAspectRatio = false;
+  Object.assign(Chart.defaults.plugins.tooltip, {backgroundColor:'#121826', padding:10, cornerRadius:8, titleColor:'#fff', bodyColor:'#fff', displayColors:true, boxPadding:4});
+  Chart.defaults.plugins.legend.labels.usePointStyle = true; Chart.defaults.plugins.legend.labels.boxWidth = 8;
   const charts = {};
   const draw = (id, cfg) => { if (charts[id]) charts[id].destroy(); charts[id] = new Chart(document.getElementById(id), cfg); };
-  const grid = {color:'#222a35'}; const noGrid = {display:false};
-  const lineDs = (label, data, color, dashed) => ({label, data, borderColor:color, backgroundColor:color, borderWidth:2,
-    borderDash: dashed?[5,4]:[], pointRadius:0, pointHoverRadius:5, cubicInterpolationMode:'monotone', spanGaps:true, pointStyle:'line'});
-  // prior-year line only when that year exists in the data
+  const grid = {color:'#eef0f3'}, noGrid = {display:false};
+  const lineDs = (label, data, color, dashed) => ({type:'line', label, data, borderColor:color, backgroundColor:color, borderWidth:2,
+    borderDash:dashed?[5,4]:[], pointRadius:0, pointHoverRadius:5, cubicInterpolationMode:'monotone', spanGaps:true, pointStyle:'line'});
   const withLy = (cur, ly) => ly.data.some(v=>v!==null) ? [cur, ly] : [cur];
-  const hbar = (id, labels, data, fmt, highlight) => draw(id, {type:'bar',
-    data:{labels, datasets:[{data, backgroundColor: labels.map(l => !highlight || l===highlight ? C.s1 : '#2b4a6e'),
-      borderRadius:4, barPercentage:.7, categoryPercentage:.85}]},
-    options:{indexAxis:'y', plugins:{legend:{display:false}, tooltip:{callbacks:{label:c=>' '+fmt(c.raw)}}},
-      scales:{x:{grid, ticks:{maxRotation:0, autoSkipPadding:12, callback:v=>tick(v)}}, y:{grid:noGrid, ticks:{color:C.text}}}}});
+  const hbar = (id, labels, data, colors) => draw(id, {type:'bar',
+    data:{labels, datasets:[{data, backgroundColor:colors||C.s1, borderRadius:6, borderSkipped:false, barPercentage:.62, categoryPercentage:.9}]},
+    options:{indexAxis:'y', plugins:{legend:{display:false}, tooltip:{callbacks:{label:c=>' '+money(c.raw)}}},
+      scales:{x:{grid, border:{display:false}, ticks:{maxRotation:0, autoSkipPadding:12, callback:v=>tick(v)}}, y:{grid:noGrid, border:{display:false}, ticks:{color:C.ink, font:{weight:600}}}}}});
+  const lineChart = (id, cur, ly, fmt, color, yfmt) => draw(id, {type:'line', data:{labels:FM, datasets:withLy(
+      lineDs('FY'+state.fy, cur, color), lineDs('FY'+(state.fy-1), ly, C.ly, true))},
+    options:{interaction:{mode:'index',intersect:false}, plugins:{legend:{align:'end'}, tooltip:{callbacks:{label:c=>` ${c.dataset.label}: ${c.raw==null?'n/a':fmt(c.raw)}`}}},
+      scales:{y:{grid, border:{display:false}, ticks:{callback:yfmt}}, x:{grid:noGrid, border:{display:false}}}}});
 
-  // ---------- filters
+  // ---------- filters + navigation
   const seg = document.getElementById('fySeg');
   seg.innerHTML = FYS.map(f=>`<button type="button" data-fy="${f}" aria-pressed="${f===state.fy}">FY${String(f).slice(2)}</button>`).join('');
   seg.addEventListener('click', e => { const b=e.target.closest('button'); if(!b) return; state.fy=+b.dataset.fy;
     seg.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed', x===b)); render(); });
   document.getElementById('region').addEventListener('change', e => { state.region=e.target.value; render(); });
-  document.querySelectorAll('.tabs button').forEach(b => b.addEventListener('click', () => {
-    document.querySelectorAll('.tabs button').forEach(x=>x.setAttribute('aria-selected', x===b));
-    document.querySelectorAll('.view').forEach(v=>v.classList.toggle('on', v.id===b.dataset.view));
-    state.view=b.dataset.view; render(); }));
+  document.querySelectorAll('[data-view]').forEach(b => b.addEventListener('click', () => {
+    state.view = b.dataset.view;
+    document.querySelectorAll('[data-view]').forEach(x=>x.setAttribute('aria-selected', x.dataset.view===state.view));
+    document.querySelectorAll('.view').forEach(v=>v.classList.toggle('on', v.id===state.view));
+    document.getElementById('viewTitle').textContent = TITLES[state.view];
+    render(); }));
   document.getElementById('custSearch').addEventListener('input', e => { state.q=e.target.value.toLowerCase(); renderSales(); });
 
   // ---------- views
-  function kpi(label, value, deltaHtml){ return `<div class="kpi"><div class="k">${label}</div><div class="v">${value}</div><div class="d">${deltaHtml}</div></div>`; }
-  const accOf = rows => { const f=sum(rows,'forecast'); return f ? Math.max(0, 1-sum(rows,'abs_error')/f) : null; };
-
   function renderExec(){
     const cur = pick('monthly', state.fy), ly = pick('monthly', state.fy-1);
-    const ns = sum(cur,'net_sales'), nsLy = sum(ly,'net_sales');
-    const gm = sum(cur,'gross_margin')/ns, gmLy = nsLy ? sum(ly,'gross_margin')/nsLy : null;
-    const u = sum(cur,'units'), uLy = sum(ly,'units');
-    const acc = accOf(pick('forecast_monthly', state.fy)), accLy = accOf(pick('forecast_monthly', state.fy-1));
-    document.getElementById('execKpis').innerHTML =
-      kpi('Net sales', money(ns), delta(chg(ns,nsLy))) +
-      kpi('Gross margin %', pct(gm), delta(gmLy===null?null:gm-gmLy,'vs prior year',true)) +
-      kpi('Units sold', num(u), delta(chg(u,uLy))) +
-      kpi('Forecast accuracy', acc===null?'n/a':pct(acc), delta(accLy===null?null:acc-accLy,'vs prior year',true));
+    const ns=sum(cur,'net_sales'), nsLy=sum(ly,'net_sales');
+    const gm=sum(cur,'gross_margin')/ns, gmLy=nsLy?sum(ly,'gross_margin')/nsLy:null;
+    const u=sum(cur,'units'), uLy=sum(ly,'units');
+    set('kNs', split(money(ns))); set('kNsD', deltaHtml(chg(ns,nsLy)));
+    set('kGm', split(pct(gm))); set('kGmD', deltaHtml(gmLy===null?null:gm-gmLy, true));
+    set('kU', split(num(u))); set('kUD', deltaHtml(chg(u,uLy)));
+    // sparklines: monthly shape of each KPI for the selected year
+    const spark = (id, data, color, fmt) => draw(id, {type:'bar', data:{labels:FM, datasets:[{data, backgroundColor:color, borderRadius:3, borderSkipped:false, barPercentage:.7, categoryPercentage:.9}]},
+      options:{plugins:{legend:{display:false}, tooltip:{callbacks:{label:c=>' '+fmt(c.raw)}}}, scales:{x:{display:false}, y:{display:false, beginAtZero:false}}}});
+    spark('spNs', byFiscalMonth(cur, rs=>sum(rs,'net_sales')), C.s1, money);
+    spark('spGm', byFiscalMonth(cur, rs=>100*sum(rs,'gross_margin')/sum(rs,'net_sales')), C.s3, v=>v.toFixed(1)+'%');
+    spark('spU', byFiscalMonth(cur, rs=>sum(rs,'units')), C.s2, num);
 
-    draw('cTrend', {type:'line', data:{labels:FM, datasets:withLy(
-        lineDs('FY'+state.fy, byFiscalMonth(cur, rs=>sum(rs,'net_sales')/1e6), C.s1),
-        lineDs('FY'+(state.fy-1), byFiscalMonth(ly, rs=>sum(rs,'net_sales')/1e6), C.ly, true))},
-      options:{interaction:{mode:'index',intersect:false}, plugins:{tooltip:{callbacks:{label:c=>` ${c.dataset.label}: ${c.raw==null?'n/a':'$'+c.raw.toFixed(2)+'M'}`}}},
-        scales:{y:{grid, ticks:{callback:v=>'$'+v+'M'}}, x:{grid:noGrid}}}});
+    // insights, written from the filtered data
+    const scope = (state.region||'All regions')+' · FY'+state.fy;
+    set('insScope', scope);
+    const months = byFiscalMonth(cur, rs=>sum(rs,'net_sales'));
+    const peak = months.indexOf(Math.max(...months.filter(v=>v!==null)));
+    const c = chg(ns,nsLy);
+    set('insRev', `Net sales were <b>${money(ns)}</b>${c===null?'':`, ${c>=0?'up':'down'} <b>${pct(Math.abs(c))}</b> on FY${state.fy-1}`}. ${FM[peak]} was the biggest month at ${money(months[peak])}.`);
+    const ded = (sum(cur,'pre_inv')+sum(cur,'post_inv'))/sum(cur,'gross_sales');
+    set('insGm', `Gross margin is <b>${pct(gm)}</b>${gmLy===null?'':` (${gm>=gmLy?'+':''}${((gm-gmLy)*100).toFixed(1)} pts)`}. Discounts and deductions take <b>${pct(ded)}</b> of gross sales before any costs.`);
+    const fc = pick('forecast', state.fy).map(r=>({...r, nep:r.forecast?r.net_error/r.forecast:0, acc:r.forecast?Math.max(0,1-r.abs_error/r.forecast):0}));
+    const over = fc.filter(r=>r.nep>=0.03).length, under = fc.filter(r=>r.nep<=-0.03).length;
+    const worst = fc.slice().sort((a,b)=>a.acc-b.acc)[0];
+    set('insFc', `Forecast accuracy is <b>${pct(accOf(pick('forecast_monthly', state.fy)))}</b>. ${over} customers were over-forecast and ${under} under-forecast. Lowest: ${worst.customer} (${worst.market}) at ${pct(worst.acc)}.`);
 
-    const reg = groupSum(T.monthly.filter(r=>r.fy===state.fy),'region',['net_sales']).sort((a,b)=>b.net_sales-a.net_sales);
-    hbar('cRegion', reg.map(r=>r.region), reg.map(r=>r.net_sales), money, state.region);
+    // region card
+    const reg = groupSum(T.monthly.filter(r=>r.fy===state.fy),'region',['net_sales']);
+    const regMap = Object.fromEntries(reg.map(r=>[r.region, r.net_sales]));
+    const regTotal = sum(reg,'net_sales');
+    set('regTotal', state.region ? money(regMap[state.region])+` <span style="font-size:13px;color:var(--muted);font-weight:600">${state.region}</span>` : money(regTotal));
+    const regMonthly = REGIONS.map(rg => byFiscalMonth(T.monthly.filter(r=>r.fy===state.fy && r.region===rg), rs=>sum(rs,'net_sales')/1e6));
+    draw('cRegion', {type:'bar', data:{labels:FM, datasets:REGIONS.map((rg,i)=>({label:rg, data:regMonthly[i],
+        backgroundColor: !state.region||state.region===rg ? REG_COLOR[rg] : '#e3e7ed', borderRadius:3, borderSkipped:false, stack:'s'}))},
+      options:{plugins:{legend:{display:false}, tooltip:{mode:'index', intersect:false, callbacks:{label:c=>` ${c.dataset.label}: $${(c.raw||0).toFixed(2)}M`}}},
+        scales:{x:{stacked:true, grid:noGrid, border:{display:false}, ticks:{maxRotation:0, autoSkip:true, maxTicksLimit:6}}, y:{stacked:true, display:false}},
+        datasets:{bar:{barPercentage:.75, categoryPercentage:.85}}}});
+    set('regBar', REGIONS.map(rg=>`<span style="flex:${regMap[rg]||0};background:${REG_COLOR[rg]}"></span>`).join(''));
+    set('regLegend', REGIONS.map(rg=>`<span><i style="background:${REG_COLOR[rg]}"></i>${rg} ${pct((regMap[rg]||0)/regTotal,0)}</span>`).join(''));
 
-    const prods = groupSum(pick('products', state.fy),'product',['net_sales','gross_margin']).sort((a,b)=>b.net_sales-a.net_sales).slice(0,5);
-    const segOf = Object.fromEntries(T.products.map(r=>[r.product, r.segment]));
-    document.getElementById('tTopProd').innerHTML = '<tr><th>Product</th><th>Segment</th><th class="n">Net sales</th><th class="n">GM %</th></tr>' +
-      prods.map(r=>`<tr><td>${r.product}</td><td>${segOf[r.product]}</td><td class="n">${money(r.net_sales)}</td><td class="n">${pct(r.gross_margin/r.net_sales)}</td></tr>`).join('');
+    // trend: bars this year, line prior year
+    const curM = byFiscalMonth(cur, rs=>sum(rs,'net_sales')/1e6), lyM = byFiscalMonth(ly, rs=>sum(rs,'net_sales')/1e6);
+    const ds = [{type:'bar', label:'FY'+state.fy, data:curM, backgroundColor:C.s1, borderRadius:6, borderSkipped:false, barPercentage:.6, order:2}];
+    if (lyM.some(v=>v!==null)) ds.push({...lineDs('FY'+(state.fy-1), lyM, '#9aa4b2', true), order:1});
+    draw('cTrend', {data:{labels:FM, datasets:ds},
+      options:{interaction:{mode:'index',intersect:false}, plugins:{legend:{align:'end', labels:{sort:(a,b)=>a.datasetIndex-b.datasetIndex}}, tooltip:{callbacks:{label:c=>` ${c.dataset.label}: ${c.raw==null?'n/a':'$'+c.raw.toFixed(2)+'M'}`}}},
+        scales:{y:{grid, border:{display:false}, ticks:{callback:v=>'$'+v+'M'}}, x:{grid:noGrid, border:{display:false}}}}});
+
+    // top tables
+    const custLy = Object.fromEntries(pick('customers', state.fy-1).map(r=>[r.code, r.net_sales]));
     const custs = pick('customers', state.fy).sort((a,b)=>b.net_sales-a.net_sales).slice(0,5);
-    document.getElementById('tTopCust').innerHTML = '<tr><th>Customer</th><th>Market</th><th class="n">Net sales</th><th class="n">GM %</th></tr>' +
-      custs.map(r=>`<tr><td>${r.customer}</td><td>${r.market}</td><td class="n">${money(r.net_sales)}</td><td class="n">${pct(r.gross_margin/r.net_sales)}</td></tr>`).join('');
+    const tints = [['var(--blue-tint)',C.s1],['var(--green-tint)',C.s3],['var(--pink-tint)','#db2777'],['var(--amber-tint)','#d97706'],['#eef0ff','#6a4ce2']];
+    set('tTopCust', '<tr><th>Customer</th><th>Market</th><th class="n">Net sales</th><th>Trend</th></tr>' +
+      custs.map((r,i)=>{ const y = custLy[r.code]?chg(r.net_sales, custLy[r.code]):null;
+        const st = y===null ? '<span class="status ok">New</span>' : y>=0.1 ? '<span class="status ok">Growing</span>' : y>=0 ? '<span class="status ex">Flat</span>' : '<span class="status oos">Declining</span>';
+        return `<tr><td><span class="ico" style="background:${tints[i][0]};color:${tints[i][1]}">${r.customer.slice(0,2).toUpperCase()}</span>${r.customer}</td><td>${r.market}</td><td class="n">${money(r.net_sales)}</td><td>${st} <span style="color:var(--muted);font-size:12px">${y===null?'':(y>=0?'+':'')+pct(y)}</span></td></tr>`; }).join(''));
+    const prods = groupSum(pick('products', state.fy),'product',['net_sales']).sort((a,b)=>b.net_sales-a.net_sales).slice(0,5);
+    set('tTopProd', '<tr><th>Product</th><th class="n">Net sales</th></tr>' +
+      prods.map(r=>`<tr><td style="white-space:normal">${r.product}</td><td class="n">${money(r.net_sales)}</td></tr>`).join(''));
+
+    // gauge by channel
+    const ch = groupSum(pick('customers', state.fy),'channel',['net_sales']).sort((a,b)=>b.net_sales-a.net_sales);
+    const chColors = [C.s1, C.s3, '#f2a600'];
+    draw('cGauge', {type:'doughnut', data:{labels:ch.map(r=>r.channel), datasets:[{data:ch.map(r=>r.net_sales), backgroundColor:chColors, borderWidth:3, borderColor:'#fff', borderRadius:8}]},
+      options:{rotation:-90, circumference:180, cutout:'78%', layout:{padding:{top:6}}, plugins:{legend:{display:false}, tooltip:{callbacks:{label:c=>` ${c.label}: ${money(c.raw)}`}}}}});
+    set('gTotal', money(sum(ch,'net_sales')));
+    const chT = sum(ch,'net_sales');
+    set('gLegend', ch.map((r,i)=>`<span><i style="background:${chColors[i]}"></i>${r.channel} ${pct(r.net_sales/chT,0)}</span>`).join(''));
   }
 
   function renderFin(){
-    const cur = pick('monthly', state.fy), ly = pick('monthly', state.fy-1);
-    const lines = [
-      ['Gross sales','gross_sales'], ['Pre-invoice deductions','pre_inv',-1], ['Net invoice sales','net_invoice_sales',0,'total'],
+    const cur = pick('monthly', state.fy), ly = pick('monthly', state.fy-1), hasLy = ly.length>0;
+    const lines = [['Gross sales','gross_sales'], ['Pre-invoice deductions','pre_inv',-1], ['Net invoice sales','net_invoice_sales',0,'total'],
       ['Post-invoice deductions','post_inv',-1], ['Net sales','net_sales',0,'total'], ['Manufacturing cost','mfg_cost',-1],
       ['Freight and other cost','freight',-1], ['Gross margin','gross_margin',0,'total']];
-    const hasLy = ly.length>0;
     let h = `<tr><th>Line item</th><th class="n">FY${state.fy}</th><th class="n">FY${state.fy-1}</th><th class="n">Change</th><th class="n">Change %</th></tr>`;
     lines.forEach(([label,k,sign,cls]) => {
-      const a=sum(cur,k), b=sum(ly,k), c=chg(a,b);
-      const show = v => (sign===-1?'(':'')+money(v)+(sign===-1?')':'');
-      h += `<tr class="${cls||''}"><td>${label}</td><td class="n">${show(a)}</td><td class="n">${hasLy?show(b):'n/a'}</td>
-        <td class="n">${hasLy?money(a-b):'n/a'}</td><td class="n ${c===null?'':(c>=0)===(sign!==-1)?'up':'down'}">${c===null?'n/a':(c>=0?'+':'')+pct(c)}</td></tr>`;
+      const a=sum(cur,k), b=sum(ly,k), c=chg(a,b), show = v => sign===-1 ? '('+money(v)+')' : money(v);
+      h += `<tr class="${cls||''}"><td>${label}</td><td class="n">${show(a)}</td><td class="n">${hasLy?show(b):'n/a'}</td><td class="n">${hasLy?money(a-b):'n/a'}</td>
+        <td class="n ${c===null?'':(c>=0)===(sign!==-1)?'up':'down'}">${c===null?'n/a':(c>=0?'+':'')+pct(c)}</td></tr>`;
     });
     const gm=sum(cur,'gross_margin')/sum(cur,'net_sales'), gmLy=hasLy?sum(ly,'gross_margin')/sum(ly,'net_sales'):null;
-    h += `<tr class="pct"><td>Gross margin %</td><td class="n">${pct(gm)}</td><td class="n">${gmLy===null?'n/a':pct(gmLy)}</td><td class="n">${gmLy===null?'n/a':((gm-gmLy)*100).toFixed(1)+' pts'}</td><td class="n"></td></tr>`;
-    document.getElementById('tPnl').innerHTML = h;
-
+    h += `<tr class="pct"><td>Gross margin %</td><td class="n">${pct(gm)}</td><td class="n">${gmLy===null?'n/a':pct(gmLy)}</td><td class="n">${gmLy===null?'n/a':((gm-gmLy)*100).toFixed(1)+' pts'}</td><td></td></tr>`;
+    set('tPnl', h);
     const segs = groupSum(pick('products', state.fy),'segment',['net_sales']).sort((a,b)=>b.net_sales-a.net_sales);
-    hbar('cSegment', segs.map(r=>r.segment), segs.map(r=>r.net_sales), money);
-
-    draw('cGm', {type:'line', data:{labels:FM, datasets:withLy(
-        lineDs('FY'+state.fy, byFiscalMonth(cur, rs=>100*sum(rs,'gross_margin')/sum(rs,'net_sales')), C.s3),
-        lineDs('FY'+(state.fy-1), byFiscalMonth(ly, rs=>100*sum(rs,'gross_margin')/sum(rs,'net_sales')), C.ly, true))},
-      options:{interaction:{mode:'index',intersect:false}, plugins:{tooltip:{callbacks:{label:c=>` ${c.dataset.label}: ${c.raw==null?'n/a':c.raw.toFixed(1)+'%'}`}}},
-        scales:{y:{grid, ticks:{callback:v=>v+'%'}}, x:{grid:noGrid}}}});
+    hbar('cSegment', segs.map(r=>r.segment), segs.map(r=>r.net_sales));
+    lineChart('cGm', byFiscalMonth(cur, rs=>100*sum(rs,'gross_margin')/sum(rs,'net_sales')), byFiscalMonth(ly, rs=>100*sum(rs,'gross_margin')/sum(rs,'net_sales')),
+      v=>v.toFixed(1)+'%', C.s3, v=>v+'%');
   }
 
   function renderSales(){
@@ -282,37 +425,31 @@ footer a{color:var(--muted)}
     const k=state.sortKey, d=state.sortDir;
     rows.sort((a,b)=> (typeof a[k]==='string' ? a[k].localeCompare(b[k]) : (a[k]??-1e9)-(b[k]??-1e9))*d);
     const head = [['customer','Customer'],['market','Market'],['platform','Platform'],['channel','Channel'],['net_sales','Net sales',1],['yoy','YoY',1],['gm_pct','GM %',1]];
-    document.getElementById('tCust').innerHTML = '<tr>'+head.map(([key,l,n])=>`<th data-sort="${key}" class="${n?'n':''}">${l} ${key===k?`<span class="arr">${d<0?'↓':'↑'}</span>`:''}</th>`).join('')+'</tr>' +
+    set('tCust', '<tr>'+head.map(([key,l,n])=>`<th data-sort="${key}" class="${n?'n':''}">${l}${key===k?(d<0?' ↓':' ↑'):''}</th>`).join('')+'</tr>' +
       rows.map(r=>`<tr><td>${r.customer}</td><td>${r.market}</td><td>${r.platform}</td><td>${r.channel}</td><td class="n">${money(r.net_sales)}</td>
         <td class="n ${r.yoy===null?'':r.yoy>=0?'up':'down'}">${r.yoy===null?'n/a':(r.yoy>=0?'+':'')+pct(r.yoy)}</td>
         <td class="n">${pct(r.gm_pct)}<span class="gmbar"><i style="width:${Math.min(100,r.gm_pct/0.5*100)}%"></i></span></td></tr>`).join('') +
-      (rows.length?'':'<tr><td colspan="7" style="color:var(--muted)">No customers match that search.</td></tr>');
+      (rows.length?'':'<tr><td colspan="7" style="color:var(--muted)">No customers match that search.</td></tr>'));
     const mk = groupSum(pick('markets', state.fy),'market',['net_sales']).sort((a,b)=>b.net_sales-a.net_sales).slice(0,12);
-    if (state.view==='sales') hbar('cMarket', mk.map(r=>r.market), mk.map(r=>r.net_sales), money);
+    if (state.view==='sales') hbar('cMarket', mk.map(r=>r.market), mk.map(r=>r.net_sales));
   }
   document.getElementById('tCust').addEventListener('click', e => { const th=e.target.closest('th[data-sort]'); if(!th) return;
     const key=th.dataset.sort; state.sortDir = state.sortKey===key ? -state.sortDir : (['customer','market','platform','channel'].includes(key)?1:-1);
     state.sortKey=key; renderSales(); });
 
   function renderSupply(){
-    const fm = pick('forecast_monthly', state.fy), fmLy = pick('forecast_monthly', state.fy-1);
-    const fc = pick('forecast', state.fy);
+    const fm = pick('forecast_monthly', state.fy), fmLy = pick('forecast_monthly', state.fy-1), fc = pick('forecast', state.fy);
     const acc = accOf(fm), accLy = accOf(fmLy);
     const f = sum(fc,'forecast'), net = sum(fc,'net_error'), abs = sum(fc,'abs_error');
-    document.getElementById('scKpis').innerHTML =
-      kpi('Forecast accuracy', pct(acc), delta(accLy===null?null:acc-accLy,'vs prior year',true)) +
-      kpi('Net error', (net>=0?'+':'')+num(net), `<span>${pct(net/f)} of forecast</span>`) +
-      kpi('Absolute error', num(abs), `<span>${pct(abs/f)} of forecast</span>`) +
-      kpi('Units forecast', num(f), `<span>${num(sum(fc,'sold'))} actually sold</span>`);
-    draw('cAcc', {type:'line', data:{labels:FM, datasets:withLy(
-        lineDs('FY'+state.fy, byFiscalMonth(fm, rs=>100*accOf(rs)), C.s2),
-        lineDs('FY'+(state.fy-1), byFiscalMonth(fmLy, rs=>100*accOf(rs)), C.ly, true))},
-      options:{interaction:{mode:'index',intersect:false}, plugins:{tooltip:{callbacks:{label:c=>` ${c.dataset.label}: ${c.raw==null?'n/a':c.raw.toFixed(1)+'%'}`}}},
-        scales:{y:{grid, ticks:{callback:v=>v+'%'}}, x:{grid:noGrid}}}});
-    const rows = fc.map(r=>({...r, acc: r.forecast?Math.max(0,1-r.abs_error/r.forecast):0, nep: r.forecast?r.net_error/r.forecast:0})).sort((a,b)=>a.acc-b.acc);
-    const risk = r => Math.abs(r.nep) < 0.03 ? '<span class="tag ok">On target</span>' : r.nep>0 ? '<span class="tag ex">Excess inventory</span>' : '<span class="tag oos">Out of stock risk</span>';
-    document.getElementById('tFc').innerHTML = '<tr><th>Customer</th><th>Market</th><th class="n">Forecast</th><th class="n">Sold</th><th class="n">Net error %</th><th class="n">Accuracy</th><th>Risk</th></tr>' +
-      rows.map(r=>`<tr><td>${r.customer}</td><td>${r.market}</td><td class="n">${num(r.forecast)}</td><td class="n">${num(r.sold)}</td><td class="n">${(r.nep>=0?'+':'')+pct(r.nep)}</td><td class="n">${pct(r.acc)}</td><td>${risk(r)}</td></tr>`).join('');
+    set('sAcc', split(pct(acc))); set('sAccD', deltaHtml(accLy===null?null:acc-accLy, true));
+    set('sNet', split((net>=0?'+':'')+num(net))); set('sNetD', `${pct(net/f)} of forecast, ${net>=0?'over':'under'}-forecast`);
+    set('sAbs', split(num(abs))); set('sAbsD', `${pct(abs/f)} of forecast`);
+    set('sF', split(num(f))); set('sFD', `${num(sum(fc,'sold'))} actually sold`);
+    lineChart('cAcc', byFiscalMonth(fm, rs=>100*accOf(rs)), byFiscalMonth(fmLy, rs=>100*accOf(rs)), v=>v.toFixed(1)+'%', C.s2, v=>v+'%');
+    const rows = fc.map(r=>({...r, acc:r.forecast?Math.max(0,1-r.abs_error/r.forecast):0, nep:r.forecast?r.net_error/r.forecast:0})).sort((a,b)=>a.acc-b.acc);
+    const risk = r => Math.abs(r.nep)<0.03 ? '<span class="status ok">On target</span>' : r.nep>0 ? '<span class="status ex">Excess inventory</span>' : '<span class="status oos">Out of stock risk</span>';
+    set('tFc', '<tr><th>Customer</th><th>Market</th><th class="n">Forecast</th><th class="n">Sold</th><th class="n">Net error %</th><th class="n">Accuracy</th><th>Status</th></tr>' +
+      rows.map(r=>`<tr><td>${r.customer}</td><td>${r.market}</td><td class="n">${num(r.forecast)}</td><td class="n">${num(r.sold)}</td><td class="n">${(r.nep>=0?'+':'')+pct(r.nep)}</td><td class="n">${pct(r.acc)}</td><td>${risk(r)}</td></tr>`).join(''));
   }
 
   function render(){
