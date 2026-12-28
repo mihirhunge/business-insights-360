@@ -9,6 +9,7 @@ python etl/etl.py
 (cd dbt && dbt build --profiles-dir .)
 python scripts/export_marts_csv.py
 python scripts/export_dashboard_data.py
+python scripts/benchmark_sql.py
 
 echo
 echo "Done. Open docs/index.html in a browser to see the dashboard."

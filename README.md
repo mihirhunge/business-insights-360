@@ -21,12 +21,12 @@ Raw CSV extracts go through a Python ETL step into a SQL warehouse. dbt turns th
 
 ## Findings (FY2025)
 
-- **Net sales reached $100.9M, up 17.3%** on FY2024, and gross margin rose slightly to **37.0%**.
+- **Net sales reached $98.8M, up 15.0%** on FY2024, and gross margin rose slightly to **37.0%**.
 - **APAC brings in 61% of net sales.** LATAM is just 3%, so there's room to grow there.
 - **Notebooks and peripherals make up 77% of net sales.** The other four segments share the remaining 23%.
 - **Deductions take 44% of gross sales** before costs. Pre- and post-invoice discounts are the biggest lever on margin.
 - **Forecast accuracy is about 81%.** 34 of 59 customers were over-forecast (excess inventory risk) and 17 were under-forecast (stockout risk). The worst was Synnex UK at 65%.
-- **Sales peak from October to December.** November alone brought in $11.9M.
+- **Sales peak from October to December.** November alone brought in $11.7M.
 
 ## Architecture
 
@@ -96,6 +96,18 @@ Gross sales                 = quantity x gross price
 - `assert_no_sales_dropped_in_pricing`: no sale is lost when prices and deductions are joined
 - `assert_forecast_accuracy_in_range`: accuracy stays between 0 and 1
 
+## SQL optimization
+
+`sql/benchmark/` has two versions of the same P&L query. The naive one looks up each price and deduction with a correlated subquery per sales row and recomputes the fiscal year in every lookup. The optimized one computes the fiscal year once and joins each lookup table once.
+
+`scripts/benchmark_sql.py` checks that both return identical numbers, then times each one (median of 15 runs, single thread):
+
+```
+results match, runtime cut by 51% (2.0x faster)
+```
+
+Across repeated runs the cut is consistently around 50% (46 to 55%). Absolute times depend on the machine.
+
 ## Dashboard
 
 `docs/index.html` is a static dashboard (Chart.js) hosted on GitHub Pages. It has four views and filters for fiscal year and region:
@@ -119,7 +131,7 @@ pip install -r requirements.txt
 ./run_pipeline.sh
 ```
 
-That regenerates the data, loads the warehouse, builds and tests every dbt model, and refreshes the dashboard data. Then open `docs/index.html` in a browser.
+That regenerates the data, loads the warehouse, builds and tests every dbt model, runs the SQL benchmark, and refreshes the dashboard data. Then open `docs/index.html` in a browser.
 
 To query the warehouse directly:
 
@@ -136,6 +148,7 @@ scripts/             data generator and exports
 etl/                 extract, clean, load
 dbt/                 staging, intermediate and mart models, tests, macros
 sql/analysis/        P&L, customer ranking, segment margin, forecast risk, running totals
+sql/benchmark/       naive vs optimized P&L query, timed by scripts/benchmark_sql.py
 sql/snowflake/       role-based access for a Snowflake deployment
 docs/                live dashboard (GitHub Pages)
 powerbi/             DAX measures, theme and build guide

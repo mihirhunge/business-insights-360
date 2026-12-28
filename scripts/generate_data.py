@@ -130,6 +130,12 @@ for d, fy in zip(dim_date["date"], dim_date["fiscal_year"]):
             records.append((d, p, c, int(rng.poisson(lam)) + 1))
 sales = pd.DataFrame(records, columns=["date", "product_code", "customer_code", "sold_quantity"])
 
+# Scale FY2025 volume so the scenario lands at about 15% net sales growth over FY2024.
+# Applied after the random draws, so every other year stays exactly the same.
+FY2025_VOLUME_SCALE = 0.9763
+fy25 = (sales["date"] >= "2024-09-01")
+sales.loc[fy25, "sold_quantity"] = np.maximum(1, np.round(sales.loc[fy25, "sold_quantity"] * FY2025_VOLUME_SCALE)).astype(int)
+
 # forecast: actuals plus noise, with some customers forecast too high or too low on purpose
 bias = pd.Series(rng.normal(0.04, 0.12, len(dim_customer)), index=dim_customer["customer_code"])
 noise = rng.normal(0, 0.22, len(sales))
