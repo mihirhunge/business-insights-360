@@ -1,0 +1,27 @@
+{
+  "name": "AtliQ BI360 Dark",
+  "dataColors": ["#338CED", "#E76624", "#00A888", "#D28E05", "#E24D8B", "#0AAC23", "#9887EF", "#EB6263"],
+  "background": "#161B22",
+  "foreground": "#E6EDF3",
+  "tableAccent": "#338CED",
+  "good": "#3FB950",
+  "neutral": "#D29922",
+  "bad": "#F0716A",
+  "textClasses": {
+    "title": { "fontFace": "Segoe UI Semibold", "fontSize": 12, "color": "#E6EDF3" },
+    "label": { "fontFace": "Segoe UI", "fontSize": 10, "color": "#8B98A8" },
+    "callout": { "fontFace": "Segoe UI Semibold", "fontSize": 26, "color": "#E6EDF3" }
+  },
+  "visualStyles": {
+    "*": {
+      "*": {
+        "background": [{ "color": { "solid": { "color": "#161B22" } }, "transparency": 0 }],
+        "border": [{ "show": true, "color": { "solid": { "color": "#2A3340" } }, "radius": 10 }],
+        "title": [{ "fontColor": { "solid": { "color": "#E6EDF3" } } }]
+      }
+    },
+    "page": {
+      "*": { "background": [{ "color": { "solid": { "color": "#0D1117" } }, "transparency": 0 }] }
+    }
+  }
+}

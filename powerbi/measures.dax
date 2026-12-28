@@ -1,0 +1,66 @@
+// Business Insights 360 - DAX measures
+// Create a blank table called _Measures and add each of these as a new measure.
+// Tables: fct_pnl_monthly, fct_forecast_accuracy, dim_customer, dim_product, dim_date
+// Relationships (single direction, many-to-one):
+//   fct_pnl_monthly[customer_code] -> dim_customer[customer_code]
+//   fct_pnl_monthly[product_code]  -> dim_product[product_code]
+//   fct_pnl_monthly[month_date]    -> dim_date[month_date]
+//   fct_forecast_accuracy[customer_code] -> dim_customer[customer_code]
+
+// ---------- P&L
+Gross Sales = SUM ( fct_pnl_monthly[gross_sales] )
+Pre-Invoice Deductions = SUM ( fct_pnl_monthly[pre_invoice_deduction] )
+Net Invoice Sales = SUM ( fct_pnl_monthly[net_invoice_sales] )
+Post-Invoice Deductions = SUM ( fct_pnl_monthly[post_invoice_deduction] )
+Net Sales = SUM ( fct_pnl_monthly[net_sales] )
+Manufacturing Cost = SUM ( fct_pnl_monthly[manufacturing_cost] )
+Freight Cost = SUM ( fct_pnl_monthly[freight_cost] )
+Total COGS = SUM ( fct_pnl_monthly[total_cogs] )
+Gross Margin = SUM ( fct_pnl_monthly[gross_margin] )
+Gross Margin % = DIVIDE ( [Gross Margin], [Net Sales] )
+Units Sold = SUM ( fct_pnl_monthly[sold_quantity] )
+
+// ---------- prior year and growth (dim_date[fiscal_year] on the slicer)
+Net Sales LY =
+VAR fy = SELECTEDVALUE ( dim_date[fiscal_year] )
+RETURN CALCULATE ( [Net Sales], REMOVEFILTERS ( dim_date ), dim_date[fiscal_year] = fy - 1 )
+
+Net Sales YoY % = DIVIDE ( [Net Sales] - [Net Sales LY], [Net Sales LY] )
+
+Gross Margin % LY =
+VAR fy = SELECTEDVALUE ( dim_date[fiscal_year] )
+RETURN CALCULATE ( [Gross Margin %], REMOVEFILTERS ( dim_date ), dim_date[fiscal_year] = fy - 1 )
+
+Gross Margin % Change (pts) = ( [Gross Margin %] - [Gross Margin % LY] ) * 100
+
+Net Sales FYTD =
+CALCULATE (
+    [Net Sales],
+    FILTER (
+        ALL ( dim_date ),
+        dim_date[fiscal_year] = MAX ( dim_date[fiscal_year] )
+            && dim_date[month_date] <= MAX ( dim_date[month_date] )
+    )
+)
+
+// ---------- ranking
+Customer Rank =
+IF ( HASONEVALUE ( dim_customer[customer] ),
+     RANKX ( ALLSELECTED ( dim_customer[customer] ), [Net Sales], , DESC ) )
+
+Net Sales Share of Region =
+DIVIDE ( [Net Sales], CALCULATE ( [Net Sales], ALLSELECTED ( dim_customer[customer], dim_customer[market] ) ) )
+
+// ---------- supply chain (fiscal year filter applies through fct_forecast_accuracy[fiscal_year])
+Forecast Qty = SUM ( fct_forecast_accuracy[forecast_quantity] )
+Sold Qty = SUM ( fct_forecast_accuracy[sold_quantity] )
+Net Error = SUM ( fct_forecast_accuracy[net_error] )
+Net Error % = DIVIDE ( [Net Error], [Forecast Qty] )
+Abs Error = SUM ( fct_forecast_accuracy[abs_error] )
+Forecast Accuracy = MAX ( 0, 1 - DIVIDE ( [Abs Error], [Forecast Qty] ) )
+
+Risk =
+SWITCH ( TRUE (),
+    ABS ( [Net Error %] ) < 0.03, "On target",
+    [Net Error %] > 0, "Excess inventory",
+    "Out of stock risk" )

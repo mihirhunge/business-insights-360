@@ -1,0 +1,328 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Business Insights 360 · AtliQ Hardware</title>
+<meta name="description" content="Interactive finance, sales and supply chain dashboard for AtliQ Hardware, a fictional company. Built by Mihir Hunge.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+/* Dark BI workspace: filter bar, tabbed views, KPI row, charts and tables. Single deliberate dark theme. */
+:root{
+  color-scheme:dark;
+  --bg:#0d1117; --panel:#161b22; --panel-2:#1c232d; --line:#2a3340;
+  --text:#e6edf3; --muted:#8b98a8; --faint:#5d6978;
+  --s1:#338ced; --s2:#e76624; --s3:#00a888; --ly:#6b7686;
+  --good:#3fb950; --bad:#f0716a; --warn:#d29922;
+  --sans:"IBM Plex Sans",system-ui,-apple-system,Segoe UI,sans-serif;
+  --mono:"IBM Plex Mono",ui-monospace,Menlo,monospace;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font-family:var(--sans);font-size:14px;line-height:1.5;padding-inline:clamp(12px,3vw,32px)}
+.wrap{max-width:1320px;margin-inline:auto;padding-block:20px 40px}
+:focus-visible{outline:2px solid var(--s1);outline-offset:2px;border-radius:4px}
+header{display:flex;justify-content:space-between;align-items:flex-end;gap:16px;flex-wrap:wrap;padding-bottom:18px;border-bottom:1px solid var(--line)}
+.brand small{display:block;font-family:var(--mono);font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
+h1{font-size:clamp(22px,3vw,28px);font-weight:600;margin:4px 0 0;letter-spacing:-.01em}
+.note{font-size:12px;color:var(--muted);max-width:46ch;text-align:right}
+.note a{color:var(--s1)}
+@media (max-width:700px){.note{text-align:left}}
+
+.bar{display:flex;flex-wrap:wrap;gap:12px 20px;align-items:center;justify-content:space-between;padding-block:14px}
+.tabs{display:flex;gap:4px;flex-wrap:wrap}
+.tabs button,.seg button{background:none;border:1px solid transparent;color:var(--muted);font:500 13.5px var(--sans);padding:7px 14px;border-radius:7px;cursor:pointer}
+.tabs button[aria-selected="true"]{background:var(--panel-2);border-color:var(--line);color:var(--text)}
+.filters{display:flex;gap:14px;align-items:center;flex-wrap:wrap}
+.filters label{font-size:12px;color:var(--muted);display:flex;align-items:center;gap:8px}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:8px;padding:2px}
+.seg button{padding:5px 10px;font-family:var(--mono);font-size:12.5px}
+.seg button[aria-pressed="true"]{background:var(--s1);color:#fff}
+select{background:var(--panel);color:var(--text);border:1px solid var(--line);border-radius:7px;padding:6px 10px;font:13px var(--sans)}
+
+.view{display:none;gap:14px}
+.view.on{display:grid}
+.kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}
+@media (max-width:900px){.kpis{grid-template-columns:repeat(2,1fr)}}
+.kpi{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:14px 16px;min-width:0}
+.kpi .k{font-size:12px;color:var(--muted)}
+.kpi .v{font-family:var(--mono);font-size:clamp(22px,2.6vw,30px);font-weight:500;margin-top:2px;font-variant-numeric:tabular-nums}
+.kpi .d{font-family:var(--mono);font-size:12px;margin-top:2px;color:var(--muted)}
+.up{color:var(--good)}.down{color:var(--bad)}
+
+.grid2{display:grid;grid-template-columns:1.6fr 1fr;gap:14px}
+.grid2.even{grid-template-columns:1fr 1fr}
+@media (max-width:900px){.grid2,.grid2.even{grid-template-columns:1fr}}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:16px;min-width:0}
+.card h2{font-size:14px;font-weight:600;margin:0}
+.card .sub{font-size:12px;color:var(--muted);margin:2px 0 12px}
+.chart{position:relative;height:260px}
+.chart.tall{height:320px}
+
+.tbl{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:13px}
+th{font-weight:500;color:var(--muted);text-align:left;padding:8px 10px;border-bottom:1px solid var(--line);white-space:nowrap}
+th.n,td.n{text-align:right;font-family:var(--mono);font-variant-numeric:tabular-nums}
+th[data-sort]{cursor:pointer;user-select:none}
+th[data-sort]:hover{color:var(--text)}
+th .arr{color:var(--s1)}
+td{padding:7px 10px;border-bottom:1px solid #1f2731;white-space:nowrap}
+tr:hover td{background:#1a212b}
+tr.total td{font-weight:600;border-top:1px solid var(--line);background:var(--panel-2)}
+tr.pct td{color:var(--muted)}
+.gmbar{display:inline-block;width:56px;height:6px;background:#26303c;border-radius:3px;margin-left:8px;vertical-align:middle;overflow:hidden}
+.gmbar i{display:block;height:100%;background:var(--s3);border-radius:3px}
+.tag{display:inline-flex;align-items:center;gap:5px;font-size:12px;padding:2px 8px;border-radius:999px;border:1px solid var(--line)}
+.tag::before{content:"";width:6px;height:6px;border-radius:50%}
+.tag.ex::before{background:var(--warn)}
+.tag.oos::before{background:var(--bad)}
+.tag.ok::before{background:var(--good)}
+.search{background:var(--bg);color:var(--text);border:1px solid var(--line);border-radius:7px;padding:6px 10px;font:13px var(--sans);width:min(220px,100%)}
+.card-head{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap}
+footer{margin-top:24px;font-size:12px;color:var(--faint);display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px}
+footer a{color:var(--muted)}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="brand"><small>AtliQ Hardware · Fiscal year starts September</small><h1>Business Insights 360</h1></div>
+    <p class="note">AtliQ Hardware is a fictional company and all data is synthetic. Built by <a href="https://www.linkedin.com/in/mihirhunge" target="_blank" rel="noopener">Mihir Hunge</a> with Python, dbt and SQL.</p>
+  </header>
+
+  <div class="bar">
+    <div class="tabs" role="tablist" aria-label="Dashboard views">
+      <button role="tab" aria-selected="true" data-view="exec">Executive</button>
+      <button role="tab" aria-selected="false" data-view="fin">Finance</button>
+      <button role="tab" aria-selected="false" data-view="sales">Sales</button>
+      <button role="tab" aria-selected="false" data-view="supply">Supply chain</button>
+    </div>
+    <div class="filters">
+      <label>Fiscal year <span class="seg" id="fySeg"></span></label>
+      <label for="region">Region <select id="region"><option value="">All regions</option><option>APAC</option><option>EU</option><option>NA</option><option>LATAM</option></select></label>
+    </div>
+  </div>
+
+  <!-- EXECUTIVE -->
+  <section class="view on" id="exec">
+    <div class="kpis" id="execKpis"></div>
+    <div class="grid2">
+      <div class="card"><h2>Net sales by month</h2><p class="sub">Selected year vs prior year, in $ millions</p><div class="chart"><canvas id="cTrend"></canvas></div></div>
+      <div class="card"><h2>Net sales by region</h2><p class="sub">$ millions</p><div class="chart"><canvas id="cRegion"></canvas></div></div>
+    </div>
+    <div class="grid2 even">
+      <div class="card"><h2>Top 5 products</h2><p class="sub">By net sales</p><div class="tbl"><table id="tTopProd"></table></div></div>
+      <div class="card"><h2>Top 5 customers</h2><p class="sub">By net sales</p><div class="tbl"><table id="tTopCust"></table></div></div>
+    </div>
+  </section>
+
+  <!-- FINANCE -->
+  <section class="view" id="fin">
+    <div class="grid2">
+      <div class="card"><h2>Profit and loss statement</h2><p class="sub">Selected year vs prior year</p><div class="tbl"><table id="tPnl"></table></div></div>
+      <div class="card"><h2>Net sales by segment</h2><p class="sub">$ millions</p><div class="chart tall"><canvas id="cSegment"></canvas></div></div>
+    </div>
+    <div class="card"><h2>Gross margin % by month</h2><p class="sub">Selected year vs prior year</p><div class="chart"><canvas id="cGm"></canvas></div></div>
+  </section>
+
+  <!-- SALES -->
+  <section class="view" id="sales">
+    <div class="grid2">
+      <div class="card">
+        <div class="card-head"><div><h2>Customer performance</h2><p class="sub">Click a column to sort</p></div>
+          <input class="search" id="custSearch" type="search" placeholder="Search customer or market" aria-label="Search customers"></div>
+        <div class="tbl" style="max-height:520px;overflow-y:auto"><table id="tCust"></table></div>
+      </div>
+      <div class="card"><h2>Top markets</h2><p class="sub">Net sales, $ millions</p><div class="chart" style="height:520px"><canvas id="cMarket"></canvas></div></div>
+    </div>
+  </section>
+
+  <!-- SUPPLY CHAIN -->
+  <section class="view" id="supply">
+    <div class="kpis" id="scKpis"></div>
+    <div class="card"><h2>Forecast accuracy by month</h2><p class="sub">1 minus absolute error / forecast, measured at product and customer level</p><div class="chart"><canvas id="cAcc"></canvas></div></div>
+    <div class="card"><h2>Forecast accuracy by customer</h2><p class="sub">Lowest accuracy first. Net error above zero means forecast ran ahead of sales.</p><div class="tbl" style="max-height:440px;overflow-y:auto"><table id="tFc"></table></div></div>
+  </section>
+
+  <footer><span>Source: dbt marts in a DuckDB warehouse, exported by scripts/export_dashboard_data.py</span><a href="https://github.com/mihirhunge/business-insights-360" target="_blank" rel="noopener">View the code on GitHub</a></footer>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<script src="data.js"></script>
+<script>
+(function(){
+  const D = window.BI360_DATA;
+  const css = n => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+  const C = {s1:css('--s1'), s2:css('--s2'), s3:css('--s3'), ly:css('--ly'), text:css('--text'), muted:css('--muted'), line:css('--line')};
+  const T = {};
+  for (const [k,v] of Object.entries(D)) T[k] = v.rows.map(r => Object.fromEntries(v.columns.map((c,i)=>[c,r[i]])));
+
+  const FYS = [...new Set(T.monthly.map(r=>r.fy))].sort();
+  const FM = ['Sep','Oct','Nov','Dec','Jan','Feb','Mar','Apr','May','Jun','Jul','Aug'];
+  const state = {fy: FYS[FYS.length-1], region: '', view: 'exec', sortKey: 'net_sales', sortDir: -1, q: ''};
+
+  // ---------- helpers
+  const sum = (rows,k) => rows.reduce((a,r)=>a+(r[k]||0),0);
+  const pick = (t, fy) => T[t].filter(r => r.fy===fy && (!state.region || r.region===state.region));
+  const money = v => (Math.abs(v)>=1e6 ? '$'+(v/1e6).toFixed(1)+'M' : '$'+(v/1e3).toFixed(0)+'K');
+  const num = v => v.toLocaleString('en-US',{maximumFractionDigits:0});
+  const tick = v => v===0 ? '$0' : v>=1e6 ? '$'+(+(v/1e6).toFixed(1))+'M' : '$'+(v/1e3).toFixed(0)+'K';
+  const pct = (v,d=1) => (v*100).toFixed(d)+'%';
+  const chg = (cur, prev) => prev ? (cur-prev)/Math.abs(prev) : null;
+  const delta = (c, suffix='vs prior year', pts=false) => c===null ? '<span>No prior year</span>'
+    : `<span class="${c>=0?'up':'down'}">${c>=0?'▲':'▼'} ${pts ? (c*100).toFixed(1)+' pts' : pct(Math.abs(c))}</span> ${suffix}`;
+  const groupSum = (rows, key, vals) => {
+    const m = new Map();
+    rows.forEach(r => { const g = m.get(r[key]) || Object.fromEntries([[key,r[key]], ...vals.map(v=>[v,0])]);
+      vals.forEach(v => g[v]+=r[v]||0); m.set(r[key], g); });
+    return [...m.values()];
+  };
+  const byFiscalMonth = (rows, valFn) => FM.map((_,i) => { const rs = rows.filter(r => ((+r.month.slice(5,7)-9+12)%12)===i); return rs.length ? valFn(rs) : null; });
+
+  // ---------- chart defaults
+  Chart.defaults.color = C.muted; Chart.defaults.font.family = css('--sans'); Chart.defaults.font.size = 12;
+  Chart.defaults.borderColor = C.line;
+  Chart.defaults.plugins.tooltip.backgroundColor = '#0b0f14'; Chart.defaults.plugins.tooltip.borderColor = C.line;
+  Chart.defaults.plugins.tooltip.borderWidth = 1; Chart.defaults.plugins.tooltip.padding = 10;
+  Chart.defaults.plugins.tooltip.titleColor = C.text; Chart.defaults.plugins.tooltip.bodyColor = C.text;
+  Chart.defaults.plugins.legend.labels.usePointStyle = true; Chart.defaults.plugins.legend.labels.boxWidth = 24;
+  Chart.defaults.maintainAspectRatio = false;
+  const charts = {};
+  const draw = (id, cfg) => { if (charts[id]) charts[id].destroy(); charts[id] = new Chart(document.getElementById(id), cfg); };
+  const grid = {color:'#222a35'}; const noGrid = {display:false};
+  const lineDs = (label, data, color, dashed) => ({label, data, borderColor:color, backgroundColor:color, borderWidth:2,
+    borderDash: dashed?[5,4]:[], pointRadius:0, pointHoverRadius:5, cubicInterpolationMode:'monotone', spanGaps:true, pointStyle:'line'});
+  // prior-year line only when that year exists in the data
+  const withLy = (cur, ly) => ly.data.some(v=>v!==null) ? [cur, ly] : [cur];
+  const hbar = (id, labels, data, fmt, highlight) => draw(id, {type:'bar',
+    data:{labels, datasets:[{data, backgroundColor: labels.map(l => !highlight || l===highlight ? C.s1 : '#2b4a6e'),
+      borderRadius:4, barPercentage:.7, categoryPercentage:.85}]},
+    options:{indexAxis:'y', plugins:{legend:{display:false}, tooltip:{callbacks:{label:c=>' '+fmt(c.raw)}}},
+      scales:{x:{grid, ticks:{maxRotation:0, autoSkipPadding:12, callback:v=>tick(v)}}, y:{grid:noGrid, ticks:{color:C.text}}}}});
+
+  // ---------- filters
+  const seg = document.getElementById('fySeg');
+  seg.innerHTML = FYS.map(f=>`<button type="button" data-fy="${f}" aria-pressed="${f===state.fy}">FY${String(f).slice(2)}</button>`).join('');
+  seg.addEventListener('click', e => { const b=e.target.closest('button'); if(!b) return; state.fy=+b.dataset.fy;
+    seg.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed', x===b)); render(); });
+  document.getElementById('region').addEventListener('change', e => { state.region=e.target.value; render(); });
+  document.querySelectorAll('.tabs button').forEach(b => b.addEventListener('click', () => {
+    document.querySelectorAll('.tabs button').forEach(x=>x.setAttribute('aria-selected', x===b));
+    document.querySelectorAll('.view').forEach(v=>v.classList.toggle('on', v.id===b.dataset.view));
+    state.view=b.dataset.view; render(); }));
+  document.getElementById('custSearch').addEventListener('input', e => { state.q=e.target.value.toLowerCase(); renderSales(); });
+
+  // ---------- views
+  function kpi(label, value, deltaHtml){ return `<div class="kpi"><div class="k">${label}</div><div class="v">${value}</div><div class="d">${deltaHtml}</div></div>`; }
+  const accOf = rows => { const f=sum(rows,'forecast'); return f ? Math.max(0, 1-sum(rows,'abs_error')/f) : null; };
+
+  function renderExec(){
+    const cur = pick('monthly', state.fy), ly = pick('monthly', state.fy-1);
+    const ns = sum(cur,'net_sales'), nsLy = sum(ly,'net_sales');
+    const gm = sum(cur,'gross_margin')/ns, gmLy = nsLy ? sum(ly,'gross_margin')/nsLy : null;
+    const u = sum(cur,'units'), uLy = sum(ly,'units');
+    const acc = accOf(pick('forecast_monthly', state.fy)), accLy = accOf(pick('forecast_monthly', state.fy-1));
+    document.getElementById('execKpis').innerHTML =
+      kpi('Net sales', money(ns), delta(chg(ns,nsLy))) +
+      kpi('Gross margin %', pct(gm), delta(gmLy===null?null:gm-gmLy,'vs prior year',true)) +
+      kpi('Units sold', num(u), delta(chg(u,uLy))) +
+      kpi('Forecast accuracy', acc===null?'n/a':pct(acc), delta(accLy===null?null:acc-accLy,'vs prior year',true));
+
+    draw('cTrend', {type:'line', data:{labels:FM, datasets:withLy(
+        lineDs('FY'+state.fy, byFiscalMonth(cur, rs=>sum(rs,'net_sales')/1e6), C.s1),
+        lineDs('FY'+(state.fy-1), byFiscalMonth(ly, rs=>sum(rs,'net_sales')/1e6), C.ly, true))},
+      options:{interaction:{mode:'index',intersect:false}, plugins:{tooltip:{callbacks:{label:c=>` ${c.dataset.label}: ${c.raw==null?'n/a':'$'+c.raw.toFixed(2)+'M'}`}}},
+        scales:{y:{grid, ticks:{callback:v=>'$'+v+'M'}}, x:{grid:noGrid}}}});
+
+    const reg = groupSum(T.monthly.filter(r=>r.fy===state.fy),'region',['net_sales']).sort((a,b)=>b.net_sales-a.net_sales);
+    hbar('cRegion', reg.map(r=>r.region), reg.map(r=>r.net_sales), money, state.region);
+
+    const prods = groupSum(pick('products', state.fy),'product',['net_sales','gross_margin']).sort((a,b)=>b.net_sales-a.net_sales).slice(0,5);
+    const segOf = Object.fromEntries(T.products.map(r=>[r.product, r.segment]));
+    document.getElementById('tTopProd').innerHTML = '<tr><th>Product</th><th>Segment</th><th class="n">Net sales</th><th class="n">GM %</th></tr>' +
+      prods.map(r=>`<tr><td>${r.product}</td><td>${segOf[r.product]}</td><td class="n">${money(r.net_sales)}</td><td class="n">${pct(r.gross_margin/r.net_sales)}</td></tr>`).join('');
+    const custs = pick('customers', state.fy).sort((a,b)=>b.net_sales-a.net_sales).slice(0,5);
+    document.getElementById('tTopCust').innerHTML = '<tr><th>Customer</th><th>Market</th><th class="n">Net sales</th><th class="n">GM %</th></tr>' +
+      custs.map(r=>`<tr><td>${r.customer}</td><td>${r.market}</td><td class="n">${money(r.net_sales)}</td><td class="n">${pct(r.gross_margin/r.net_sales)}</td></tr>`).join('');
+  }
+
+  function renderFin(){
+    const cur = pick('monthly', state.fy), ly = pick('monthly', state.fy-1);
+    const lines = [
+      ['Gross sales','gross_sales'], ['Pre-invoice deductions','pre_inv',-1], ['Net invoice sales','net_invoice_sales',0,'total'],
+      ['Post-invoice deductions','post_inv',-1], ['Net sales','net_sales',0,'total'], ['Manufacturing cost','mfg_cost',-1],
+      ['Freight and other cost','freight',-1], ['Gross margin','gross_margin',0,'total']];
+    const hasLy = ly.length>0;
+    let h = `<tr><th>Line item</th><th class="n">FY${state.fy}</th><th class="n">FY${state.fy-1}</th><th class="n">Change</th><th class="n">Change %</th></tr>`;
+    lines.forEach(([label,k,sign,cls]) => {
+      const a=sum(cur,k), b=sum(ly,k), c=chg(a,b);
+      const show = v => (sign===-1?'(':'')+money(v)+(sign===-1?')':'');
+      h += `<tr class="${cls||''}"><td>${label}</td><td class="n">${show(a)}</td><td class="n">${hasLy?show(b):'n/a'}</td>
+        <td class="n">${hasLy?money(a-b):'n/a'}</td><td class="n ${c===null?'':(c>=0)===(sign!==-1)?'up':'down'}">${c===null?'n/a':(c>=0?'+':'')+pct(c)}</td></tr>`;
+    });
+    const gm=sum(cur,'gross_margin')/sum(cur,'net_sales'), gmLy=hasLy?sum(ly,'gross_margin')/sum(ly,'net_sales'):null;
+    h += `<tr class="pct"><td>Gross margin %</td><td class="n">${pct(gm)}</td><td class="n">${gmLy===null?'n/a':pct(gmLy)}</td><td class="n">${gmLy===null?'n/a':((gm-gmLy)*100).toFixed(1)+' pts'}</td><td class="n"></td></tr>`;
+    document.getElementById('tPnl').innerHTML = h;
+
+    const segs = groupSum(pick('products', state.fy),'segment',['net_sales']).sort((a,b)=>b.net_sales-a.net_sales);
+    hbar('cSegment', segs.map(r=>r.segment), segs.map(r=>r.net_sales), money);
+
+    draw('cGm', {type:'line', data:{labels:FM, datasets:withLy(
+        lineDs('FY'+state.fy, byFiscalMonth(cur, rs=>100*sum(rs,'gross_margin')/sum(rs,'net_sales')), C.s3),
+        lineDs('FY'+(state.fy-1), byFiscalMonth(ly, rs=>100*sum(rs,'gross_margin')/sum(rs,'net_sales')), C.ly, true))},
+      options:{interaction:{mode:'index',intersect:false}, plugins:{tooltip:{callbacks:{label:c=>` ${c.dataset.label}: ${c.raw==null?'n/a':c.raw.toFixed(1)+'%'}`}}},
+        scales:{y:{grid, ticks:{callback:v=>v+'%'}}, x:{grid:noGrid}}}});
+  }
+
+  function renderSales(){
+    const ly = Object.fromEntries(pick('customers', state.fy-1).map(r=>[r.code, r.net_sales]));
+    let rows = pick('customers', state.fy).map(r=>({...r, gm_pct:r.gross_margin/r.net_sales, yoy: ly[r.code]?chg(r.net_sales, ly[r.code]):null}));
+    if (state.q) rows = rows.filter(r => (r.customer+' '+r.market).toLowerCase().includes(state.q));
+    const k=state.sortKey, d=state.sortDir;
+    rows.sort((a,b)=> (typeof a[k]==='string' ? a[k].localeCompare(b[k]) : (a[k]??-1e9)-(b[k]??-1e9))*d);
+    const head = [['customer','Customer'],['market','Market'],['platform','Platform'],['channel','Channel'],['net_sales','Net sales',1],['yoy','YoY',1],['gm_pct','GM %',1]];
+    document.getElementById('tCust').innerHTML = '<tr>'+head.map(([key,l,n])=>`<th data-sort="${key}" class="${n?'n':''}">${l} ${key===k?`<span class="arr">${d<0?'↓':'↑'}</span>`:''}</th>`).join('')+'</tr>' +
+      rows.map(r=>`<tr><td>${r.customer}</td><td>${r.market}</td><td>${r.platform}</td><td>${r.channel}</td><td class="n">${money(r.net_sales)}</td>
+        <td class="n ${r.yoy===null?'':r.yoy>=0?'up':'down'}">${r.yoy===null?'n/a':(r.yoy>=0?'+':'')+pct(r.yoy)}</td>
+        <td class="n">${pct(r.gm_pct)}<span class="gmbar"><i style="width:${Math.min(100,r.gm_pct/0.5*100)}%"></i></span></td></tr>`).join('') +
+      (rows.length?'':'<tr><td colspan="7" style="color:var(--muted)">No customers match that search.</td></tr>');
+    const mk = groupSum(pick('markets', state.fy),'market',['net_sales']).sort((a,b)=>b.net_sales-a.net_sales).slice(0,12);
+    if (state.view==='sales') hbar('cMarket', mk.map(r=>r.market), mk.map(r=>r.net_sales), money);
+  }
+  document.getElementById('tCust').addEventListener('click', e => { const th=e.target.closest('th[data-sort]'); if(!th) return;
+    const key=th.dataset.sort; state.sortDir = state.sortKey===key ? -state.sortDir : (['customer','market','platform','channel'].includes(key)?1:-1);
+    state.sortKey=key; renderSales(); });
+
+  function renderSupply(){
+    const fm = pick('forecast_monthly', state.fy), fmLy = pick('forecast_monthly', state.fy-1);
+    const fc = pick('forecast', state.fy);
+    const acc = accOf(fm), accLy = accOf(fmLy);
+    const f = sum(fc,'forecast'), net = sum(fc,'net_error'), abs = sum(fc,'abs_error');
+    document.getElementById('scKpis').innerHTML =
+      kpi('Forecast accuracy', pct(acc), delta(accLy===null?null:acc-accLy,'vs prior year',true)) +
+      kpi('Net error', (net>=0?'+':'')+num(net), `<span>${pct(net/f)} of forecast</span>`) +
+      kpi('Absolute error', num(abs), `<span>${pct(abs/f)} of forecast</span>`) +
+      kpi('Units forecast', num(f), `<span>${num(sum(fc,'sold'))} actually sold</span>`);
+    draw('cAcc', {type:'line', data:{labels:FM, datasets:withLy(
+        lineDs('FY'+state.fy, byFiscalMonth(fm, rs=>100*accOf(rs)), C.s2),
+        lineDs('FY'+(state.fy-1), byFiscalMonth(fmLy, rs=>100*accOf(rs)), C.ly, true))},
+      options:{interaction:{mode:'index',intersect:false}, plugins:{tooltip:{callbacks:{label:c=>` ${c.dataset.label}: ${c.raw==null?'n/a':c.raw.toFixed(1)+'%'}`}}},
+        scales:{y:{grid, ticks:{callback:v=>v+'%'}}, x:{grid:noGrid}}}});
+    const rows = fc.map(r=>({...r, acc: r.forecast?Math.max(0,1-r.abs_error/r.forecast):0, nep: r.forecast?r.net_error/r.forecast:0})).sort((a,b)=>a.acc-b.acc);
+    const risk = r => Math.abs(r.nep) < 0.03 ? '<span class="tag ok">On target</span>' : r.nep>0 ? '<span class="tag ex">Excess inventory</span>' : '<span class="tag oos">Out of stock risk</span>';
+    document.getElementById('tFc').innerHTML = '<tr><th>Customer</th><th>Market</th><th class="n">Forecast</th><th class="n">Sold</th><th class="n">Net error %</th><th class="n">Accuracy</th><th>Risk</th></tr>' +
+      rows.map(r=>`<tr><td>${r.customer}</td><td>${r.market}</td><td class="n">${num(r.forecast)}</td><td class="n">${num(r.sold)}</td><td class="n">${(r.nep>=0?'+':'')+pct(r.nep)}</td><td class="n">${pct(r.acc)}</td><td>${risk(r)}</td></tr>`).join('');
+  }
+
+  function render(){
+    if (state.view==='exec') renderExec();
+    if (state.view==='fin') renderFin();
+    if (state.view==='sales') renderSales();
+    if (state.view==='supply') renderSupply();
+  }
+  render();
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,18 @@
+version: 2
+
+sources:
+  - name: raw
+    description: Cleaned CSV extracts loaded by etl/etl.py
+    schema: raw
+    tables:
+      - name: dim_market
+      - name: dim_customer
+      - name: dim_product
+      - name: dim_date
+      - name: fact_sales_monthly
+      - name: fact_forecast_monthly
+      - name: fact_gross_price
+      - name: fact_manufacturing_cost
+      - name: fact_pre_invoice_deductions
+      - name: fact_post_invoice_deductions
+      - name: fact_freight_cost

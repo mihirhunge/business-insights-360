@@ -1,0 +1,60 @@
+customer_code,customer,platform,channel,market,sub_zone,region
+70000001,Best Buy,Brick & Mortar,Retailer,India,India,APAC
+70000002,Sage,Brick & Mortar,Retailer,India,India,APAC
+70000003,Neptune,Brick & Mortar,Distributor,India,India,APAC
+70000004,Viveks,Brick & Mortar,Retailer,India,India,APAC
+70000005,Digimarket,Brick & Mortar,Retailer,Indonesia,ROA,APAC
+70000006,Novus,Brick & Mortar,Distributor,Indonesia,ROA,APAC
+70000007,Ezone,Brick & Mortar,Retailer,Indonesia,ROA,APAC
+70000008,Atliq Exclusive,Brick & Mortar,Direct,Indonesia,ROA,APAC
+70000009,Sage,Brick & Mortar,Retailer,Philippines,ROA,APAC
+70000010,Novus,Brick & Mortar,Distributor,Philippines,ROA,APAC
+70000011,Leader,Brick & Mortar,Retailer,Philippines,ROA,APAC
+70000012,Expert,Brick & Mortar,Retailer,Philippines,ROA,APAC
+70000013,Novus,Brick & Mortar,Distributor,South Korea,ROA,APAC
+70000014,Staples,Brick & Mortar,Retailer,South Korea,ROA,APAC
+70000015,Amazon,E-Commerce,Retailer,South Korea,ROA,APAC
+70000016,Synnex,Brick & Mortar,Distributor,Japan,ROA,APAC
+70000017,Atliq e Store,E-Commerce,Direct,Japan,ROA,APAC
+70000018,Ebay,E-Commerce,Retailer,Japan,ROA,APAC
+70000019,Neptune,Brick & Mortar,Distributor,Japan,ROA,APAC
+70000020,Atliq e Store,E-Commerce,Direct,Australia,ANZ,APAC
+70000021,Novus,Brick & Mortar,Distributor,Australia,ANZ,APAC
+70000022,Expert,Brick & Mortar,Retailer,Australia,ANZ,APAC
+70000023,Digimarket,Brick & Mortar,Retailer,Australia,ANZ,APAC
+70000024,Sage,Brick & Mortar,Retailer,New Zealand,ANZ,APAC
+70000025,Croma,Brick & Mortar,Retailer,New Zealand,ANZ,APAC
+70000026,Staples,Brick & Mortar,Retailer,New Zealand,ANZ,APAC
+70000027,Electricalsocity,Brick & Mortar,Retailer,Germany,NE,EU
+70000028,Neptune,Brick & Mortar,Distributor,Germany,NE,EU
+70000029,Synnex,Brick & Mortar,Distributor,United Kingdom,NE,EU
+70000030,Amazon,E-Commerce,Retailer,United Kingdom,NE,EU
+70000031,Neptune,Brick & Mortar,Distributor,United Kingdom,NE,EU
+70000032,Synnex,Brick & Mortar,Distributor,France,SE,EU
+70000033,Sage,Brick & Mortar,Retailer,France,SE,EU
+70000034,Electricalsocity,Brick & Mortar,Retailer,France,SE,EU
+70000035,Atliq e Store,E-Commerce,Direct,France,SE,EU
+70000036,Expert,Brick & Mortar,Retailer,Italy,SE,EU
+70000037,Amazon,E-Commerce,Retailer,Italy,SE,EU
+70000038,Novus,Brick & Mortar,Distributor,Italy,SE,EU
+70000039,Amazon,E-Commerce,Retailer,Spain,SE,EU
+70000040,Atliq Exclusive,Brick & Mortar,Direct,Spain,SE,EU
+70000041,Viveks,Brick & Mortar,Retailer,Netherlands,NE,EU
+70000042,Staples,Brick & Mortar,Retailer,Netherlands,NE,EU
+70000043,Neptune,Brick & Mortar,Distributor,Netherlands,NE,EU
+70000044,Synnex,Brick & Mortar,Distributor,USA,NA,NA
+70000045,Expert,Brick & Mortar,Retailer,USA,NA,NA
+70000046,Amazon,E-Commerce,Retailer,USA,NA,NA
+70000047,Neptune,Brick & Mortar,Distributor,USA,NA,NA
+70000048,Leader,Brick & Mortar,Retailer,Canada,NA,NA
+70000049,Digimarket,Brick & Mortar,Retailer,Canada,NA,NA
+70000050,Vijay Sales,Brick & Mortar,Retailer,Canada,NA,NA
+70000051,Atliq Exclusive,Brick & Mortar,Direct,Canada,NA,NA
+70000052,Vijay Sales,Brick & Mortar,Retailer,Brazil,LATAM,LATAM
+70000053,Electricalsocity,Brick & Mortar,Retailer,Brazil,LATAM,LATAM
+70000054,Novus,Brick & Mortar,Distributor,Brazil,LATAM,LATAM
+70000055,Ebay,E-Commerce,Retailer,Brazil,LATAM,LATAM
+70000056,Path,Brick & Mortar,Retailer,Mexico,LATAM,LATAM
+70000057,Ezone,Brick & Mortar,Retailer,Mexico,LATAM,LATAM
+70000058,Novus,Brick & Mortar,Distributor,Chile,LATAM,LATAM
+70000059,Best Buy,Brick & Mortar,Retailer,Chile,LATAM,LATAM

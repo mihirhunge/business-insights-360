@@ -1,0 +1,12 @@
+# local warehouse file, rebuilt by run_pipeline.sh
+warehouse/*.duckdb
+warehouse/*.wal
+# dbt build output
+dbt/target/
+dbt/dbt_packages/
+dbt/logs/
+logs/
+# python
+__pycache__/
+.venv/
+.DS_Store

@@ -1,0 +1,20 @@
+# Runs locally on DuckDB by default, so anyone can clone the repo and build it.
+# The same models run on Snowflake: fill in the snowflake target and use
+#   dbt build --target snowflake
+atliq_bi360:
+  target: dev
+  outputs:
+    dev:
+      type: duckdb
+      path: ../warehouse/atliq.duckdb
+      threads: 4
+    snowflake:
+      type: snowflake
+      account: "{{ env_var('SNOWFLAKE_ACCOUNT', '') }}"
+      user: "{{ env_var('SNOWFLAKE_USER', '') }}"
+      password: "{{ env_var('SNOWFLAKE_PASSWORD', '') }}"
+      role: TRANSFORMER
+      warehouse: ANALYTICS_WH
+      database: ATLIQ
+      schema: ANALYTICS
+      threads: 4

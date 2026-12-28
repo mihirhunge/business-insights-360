@@ -1,0 +1,41 @@
+version: 2
+
+models:
+  - name: fct_pnl_monthly
+    description: >
+      P&L at month x product x customer grain. Gross margin = net sales minus
+      manufacturing cost minus freight.
+    tests:
+      - dbt_utils_free_unique_combination:
+          arguments:
+            columns: [month_date, product_code, customer_code]
+    columns:
+      - name: net_sales
+        tests: [not_null]
+      - name: gross_sales
+        tests: [not_null]
+      - name: customer_code
+        tests:
+          - relationships:
+              arguments:
+                to: ref('dim_customer')
+                field: customer_code
+
+  - name: fct_forecast_accuracy
+    description: Forecast accuracy and net error by customer and fiscal year.
+    columns:
+      - name: forecast_accuracy
+        description: 1 minus absolute error divided by forecast, floored at 0.
+
+  - name: dim_customer
+    columns:
+      - name: customer_code
+        tests: [unique, not_null]
+  - name: dim_product
+    columns:
+      - name: product_code
+        tests: [unique, not_null]
+  - name: dim_date
+    columns:
+      - name: month_date
+        tests: [unique, not_null]
